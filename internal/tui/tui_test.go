@@ -1341,35 +1341,71 @@ func TestAddProblems(t *testing.T) {
 	}
 }
 
-// ctrl+s adds every ref, with Force when its box is checked; q and
-// digits are text in the dialog, not keys. Afterwards the new addon is
-// a row, known to be up to date.
+// ctrl+s adds every ref, and ctrl+f, once confirmed, adds them with
+// Force; q and digits are text in the dialog, not keys. Afterwards the
+// new addon is a row, known to be up to date.
 func TestAdd(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct {
+		keys  []string
+		force bool
+	}{
+		{[]string{"ctrl+s"}, false},
+		{[]string{"ctrl+f", "y"}, true},
+	} {
+		t.Run(tt.keys[0], func(t *testing.T) {
+			t.Parallel()
+			f := sample()
+			h := newHarness(t, f, Options{})
+			f.calls = nil
+			h.keys("a", "q", "1")
+			if h.quit || h.m.add == nil {
+				t.Fatal("q in the add dialog closed it or quit")
+			}
+			h.m.add.text.SetValue("https://github.com/Kemayo/SilverDragon/releases\ngithub:austinrr/baganator-mirror")
+			h.keys(tt.keys...)
+			silver := ref.Ref{Source: ref.GitHub, ID: "kemayo/silverdragon"}
+			want := []string{
+				fmt.Sprintf("add forever [%s %s] force=%v", silver, baganator, tt.force),
+				"list forever",
+			}
+			if diff := cmp.Diff(want, f.calls); diff != "" {
+				t.Errorf("calls (-want +got):\n%s", diff)
+			}
+			if want := "forever: 1 installed, 1 unchanged"; h.m.flash != want {
+				t.Errorf("flash = %q, want %q", h.m.flash, want)
+			}
+			if k := h.m.known["forever"][silver]; k.status != app.StatusUpToDate {
+				t.Errorf("silverdragon known as %q, want up to date", k.status)
+			}
+			if !tt.force {
+				h.golden("added")
+			}
+		})
+	}
+}
+
+// ctrl+f asks before adding with Force, saying what it deletes; n brings
+// the dialog back as it was, and adds nothing.
+func TestAddForceConfirm(t *testing.T) {
 	t.Parallel()
 	f := sample()
 	h := newHarness(t, f, Options{})
 	f.calls = nil
-	h.keys("a", "q", "1")
-	if h.quit || h.m.add == nil {
-		t.Fatal("q in the add dialog closed it or quit")
+	h.keys("a")
+	h.m.add.text.SetValue("github:kemayo/silverdragon")
+	h.keys("ctrl+f")
+	if h.m.confirm == nil || len(f.calls) != 0 {
+		t.Fatalf("confirm open %v, calls %v; want it open and nothing added", h.m.confirm != nil, f.calls)
 	}
-	h.m.add.text.SetValue("https://github.com/Kemayo/SilverDragon/releases\ngithub:austinrr/baganator-mirror")
-	h.keys("tab", "space", "ctrl+s")
-	silver := ref.Ref{Source: ref.GitHub, ID: "kemayo/silverdragon"}
-	want := []string{
-		fmt.Sprintf("add forever [%s %s] force=true", silver, baganator),
-		"list forever",
+	h.golden("add_force_confirm")
+	h.keys("n")
+	if h.m.confirm != nil || h.m.add == nil || len(f.calls) != 0 {
+		t.Fatalf("after n: confirm %v, dialog %v, calls %v; want the dialog back and nothing added", h.m.confirm != nil, h.m.add != nil, f.calls)
 	}
-	if diff := cmp.Diff(want, f.calls); diff != "" {
-		t.Errorf("calls (-want +got):\n%s", diff)
+	if got := h.m.add.text.Value(); got != "github:kemayo/silverdragon" {
+		t.Errorf("dialog text = %q, want it as it was", got)
 	}
-	if want := "forever: 1 installed, 1 unchanged"; h.m.flash != want {
-		t.Errorf("flash = %q, want %q", h.m.flash, want)
-	}
-	if k := h.m.known["forever"][silver]; k.status != app.StatusUpToDate {
-		t.Errorf("silverdragon known as %q, want up to date", k.status)
-	}
-	h.golden("added")
 }
 
 // A paste goes into the filter while it's open.
@@ -1415,7 +1451,7 @@ func TestOpen(t *testing.T) {
 }
 
 // An addon Add couldn't add opens the dialog again with only the failed
-// refs, each with why and its hint, and Force as it was.
+// refs, each with why and its hint.
 func TestAddFailedReopens(t *testing.T) {
 	t.Parallel()
 	f := sample()
@@ -1435,14 +1471,11 @@ func TestAddFailedReopens(t *testing.T) {
 	if got := h.m.add.text.Value(); got != silver.String() {
 		t.Errorf("dialog text = %q, want only the failed ref", got)
 	}
-	if h.m.add.force {
-		t.Error("Force was checked, though it wasn't before")
-	}
 	h.golden("add_failed")
 }
 
-// Folders in the way of more than one addon, or of one addon's several,
-// make Force's label say folders.
+// Folders in the way of one addon's several make the hint say folders,
+// and name ctrl+f, which adds it with Force.
 func TestAddConflictFolders(t *testing.T) {
 	t.Parallel()
 	f := sample()
@@ -1457,7 +1490,7 @@ func TestAddConflictFolders(t *testing.T) {
 	h.keys("ctrl+s")
 	// The box's borders and the wrapping set aside, as the hint wraps.
 	screen := strings.Join(strings.Fields(strings.ReplaceAll(ansi.Strip(h.m.render()), "│", "")), " ")
-	for _, want := range []string{"hint: to remove and replace the addon folders, check Force", "[ ] Force: remove and replace the addon folders"} {
+	for _, want := range []string{"hint: to remove and replace the addon folders, press ctrl+f to add it with Force"} {
 		if !strings.Contains(screen, want) {
 			t.Errorf("screen doesn't say %q:\n%s", want, screen)
 		}
@@ -1476,7 +1509,7 @@ func TestAdoptedUnchecked(t *testing.T) {
 	}
 }
 
-// Many problems are cut to what fits, so the Force box stays in view.
+// Many problems are cut to what fits, so the ctrl+f note stays in view.
 func TestAddManyProblems(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, sample(), Options{})
@@ -1516,15 +1549,15 @@ func TestOpenClearsError(t *testing.T) {
 	}
 }
 
-// A paste while the quit question is asked goes nowhere; one while the
-// Force box has the focus moves it back to the text.
+// A paste goes to the add dialog's text, even after a tab, which isn't
+// text there; one while the quit question is asked goes nowhere.
 func TestPasteRouting(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, sample(), Options{})
 	h.keys("a", "tab")
 	h.send(tea.PasteMsg{Content: "github:a/b"})
-	if h.m.add.onForce || h.m.add.text.Value() != "github:a/b" {
-		t.Errorf("onForce %v, text %q; want the text focused, with the paste", h.m.add.onForce, h.m.add.text.Value())
+	if got := h.m.add.text.Value(); got != "github:a/b" {
+		t.Errorf("text %q, want the paste", got)
 	}
 	h.hold = true
 	h.run(h.m.enqueue(writeJob(make(chan struct{}))))

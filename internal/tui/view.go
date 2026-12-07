@@ -523,7 +523,7 @@ func (m *model) footer() string {
 	case m.help:
 		keys = []string{"esc", "close", "j k", "scroll"}
 	case m.add != nil:
-		keys = []string{"ctrl+s", "add", "tab", "force box", "esc", "cancel"}
+		keys = []string{"ctrl+s", "add", "ctrl+f", "force add", "esc", "cancel"}
 	case m.plan != nil:
 		keys = []string{"enter", "update", "esc", "cancel"}
 		if len(m.plan.boxes()) > 0 {

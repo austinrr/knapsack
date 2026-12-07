@@ -19,7 +19,6 @@ type doneMsg struct {
 	kind    jobKind
 	profile string
 	refs    []ref.Ref
-	force   bool // Add's, to keep if its dialog opens again
 	results []app.Result
 	err     error
 }
@@ -272,7 +271,7 @@ func (m *model) applyResults(msg doneMsg) tea.Cmd {
 }
 
 // conflictHint replaces a folder conflict's hint, the CLI's "rerun with
-// --force", with how the TUI replaces the folders, fix: Add's Force box,
+// --force", with how the TUI replaces the folders, fix: Add's ctrl+f,
 // or for update, which doesn't force, as replacing folders no addon owns
 // is a choice made addon by addon, the CLI command for the one addon.
 // Other errors are returned as they are.
@@ -330,6 +329,7 @@ type confirmModal struct {
 	lines []string
 	yes   string // what y does: "remove"
 	onYes func() tea.Cmd
+	onNo  func() tea.Cmd // what n does besides closing it, if anything
 }
 
 func (m *model) confirmKey(s string) tea.Cmd {
@@ -350,7 +350,11 @@ func (m *model) confirmKey(s string) tea.Cmd {
 		m.confirm = nil
 		return c.onYes()
 	case "n", "N", "esc":
+		c := m.confirm
 		m.confirm = nil
+		if c.onNo != nil {
+			return c.onNo()
+		}
 	case "ctrl+c":
 		return m.globalKey(s)
 	}
