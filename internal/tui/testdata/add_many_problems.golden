@@ -1,5 +1,6 @@
- Profile: forever                             [1] addons  2 profiles  3 sources
- Path:    C:\Program Files (x86)\World of W…\_forever_\Interface\AddOns  ? help
+ Profile: forever                                      <1> addons    <?> help
+ Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
+                                                       <3> sources   <q> quit
 ┌──────────────────────────────── add(forever) ────────────────────────────────┐
 │ Refs or links to add to forever, one per line:                               │
 │                                                                              │
@@ -19,6 +20,5 @@
 │ … and 16 more                                                                │
 │                                                                              │
 │ ctrl+f: add with Force, replacing folders no addon owns (asks first)         │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- ctrl+s add  ctrl+f force add  esc cancel        5 addons · 1 update · 1 failed
+ <ctrl+s> add  <ctrl+f> force add  <esc> cancel             1 update · 1 failed

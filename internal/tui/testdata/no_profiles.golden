@@ -1,5 +1,6 @@
- Profile: —                                   1 addons  [2] profiles  3 sources
- Path:    —                                                              ? help
+ Profile: —                                            <1> addons    <?> help
+ Path:    —                                            <2> profiles
+                                                       <3> sources   <q> quit
 ┌──────────────────────────────── profiles[0] ─────────────────────────────────┐
 │ No profiles yet.                                                             │
 │                                                                              │
@@ -19,6 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- A find the game  n new  ? help  q quit
+ <A> find the game  <n> new

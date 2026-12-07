@@ -739,6 +739,9 @@ func (m *model) addonsKey(s string) (tea.Cmd, bool) {
 		}
 		return nil, true
 	case "/":
+		if !m.canFilter() {
+			return nil, true
+		}
 		m.filtering = true
 		m.filter.SetValue(m.query)
 		m.filter.CursorEnd()

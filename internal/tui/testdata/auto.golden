@@ -1,5 +1,6 @@
- Profile: retail                              1 addons  [2] profiles  3 sources
- Path:    /Applications/World of Warcraft/_retail_/Interface/AddOns      ? help
+ Profile: retail                                       <1> addons    <?> help
+ Path:    /Applications/Wo…/_retail_/Interface/AddOns  <2> profiles
+                                                       <3> sources   <q> quit
 ┌────────────────────────────── profiles(retail) ──────────────────────────────┐
 │ Found World of Warcraft:                                                     │
 │                                                                              │
@@ -19,6 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- enter close  j k scroll                                               0 addons
+ <enter> close  <j/k> scroll

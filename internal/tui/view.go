@@ -23,12 +23,18 @@ const (
 // Styles use the terminal's own 16 colors, which follow its light or
 // dark theme, and Bubble Tea drops them under NO_COLOR.
 var (
-	boldStyle    = lipgloss.NewStyle().Bold(true)
-	faintStyle   = lipgloss.NewStyle().Faint(true)
-	accentStyle  = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Cyan)
-	errorStyle   = lipgloss.NewStyle().Foreground(lipgloss.Red)
-	warnStyle    = lipgloss.NewStyle().Foreground(lipgloss.Yellow)
-	cursorStyle  = lipgloss.NewStyle().Reverse(true)
+	boldStyle   = lipgloss.NewStyle().Bold(true)
+	faintStyle  = lipgloss.NewStyle().Faint(true)
+	accentStyle = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Cyan)
+	errorStyle  = lipgloss.NewStyle().Foreground(lipgloss.Red)
+	warnStyle   = lipgloss.NewStyle().Foreground(lipgloss.Yellow)
+	cursorStyle = lipgloss.NewStyle().Reverse(true)
+	// keyStyle is a key in a hint, <u>, as k9s colors them, so the keys
+	// stand out from what they do at a glance.
+	keyStyle = lipgloss.NewStyle().Foreground(lipgloss.BrightBlue)
+	// currentStyle is the current view's name in the header: underlined
+	// as well as highlighted, so it's marked without color too.
+	currentStyle = accentStyle.Underline(true)
 	statusStyles = map[app.Status]lipgloss.Style{
 		app.StatusUpToDate:        lipgloss.NewStyle().Foreground(lipgloss.Green),
 		app.StatusUpdateAvailable: lipgloss.NewStyle().Foreground(lipgloss.Yellow),
@@ -65,30 +71,98 @@ func (m *model) render() string {
 	return strings.Join(lines, "\n")
 }
 
-// header is the profile and its path, labeled, with the views and help
-// on the right.
+// headerHeight is how many lines the header takes.
+const headerHeight = 3
+
+// header is the profile and its path, labeled, on the left; on the
+// right, as k9s has, two columns of the keys that work anywhere: the
+// views, the current one underlined and highlighted, then help, filter
+// and quit. Keys for what's on screen are the footer's. While a dialog,
+// form or question has the keys, these are dimmed, in their places, as
+// they don't work.
 func (m *model) header() []string {
 	profile := "—"
 	if m.profile != "" {
 		profile = boldStyle.Render(m.profile)
 	}
-	var tabs []string
+	views := make([]string, len(viewNames))
 	for i, name := range viewNames {
 		if i == m.view {
-			tabs = append(tabs, accentStyle.Render(fmt.Sprintf("[%d] %s", i+1, name)))
-		} else {
-			tabs = append(tabs, faintStyle.Render(fmt.Sprintf("%d %s", i+1, name)))
+			name = currentStyle.Render(name)
+		}
+		views[i] = keyHint(fmt.Sprint(i+1), name)
+	}
+	// Filter's place is kept when it's hidden, so the keys don't move
+	// from view to view.
+	filter := keyHint("/", "filter")
+	if !m.canFilter() {
+		filter = strings.Repeat(" ", ansi.StringWidth(filter))
+	}
+	general := []string{keyHint("?", "help"), filter, keyHint("q", "quit")}
+	keys := columns(views, general)
+	if !m.globalKeys() {
+		for i, k := range keys {
+			keys[i] = faintStyle.Render(ansi.Strip(k))
 		}
 	}
-	views := strings.Join(tabs, "  ")
-	help := faintStyle.Render("? help")
 	left := "Path:    "
 	path := app.ShortenHome(m.path, m.opts.Home)
-	room := m.width - 2 - ansi.StringWidth(left) - ansi.StringWidth(help) - 2
+	room := m.width - 2 - ansi.StringWidth(left) - ansi.StringWidth(keys[0]) - 2
 	return []string{
-		spread(" Profile: "+profile, views+" ", m.width),
-		spread(" "+left+cutMiddle(dash(path), room), help+" ", m.width),
+		spread(" Profile: "+profile, keys[0]+" ", m.width),
+		spread(" "+left+cutMiddle(dash(path), room), keys[1]+" ", m.width),
+		spread("", keys[2]+" ", m.width),
 	}
+}
+
+// keyHint is a key and what it does, as the header and footer show them:
+// "<u> update", the key colored.
+func keyHint(key, what string) string { return keyName(key) + " " + what }
+
+// keyName is a key as hints show it: <u>, colored. Keys that do the same
+// are one hint: <j/k>.
+func keyName(key string) string {
+	return keyStyle.Render("<" + strings.ReplaceAll(key, " ", "/") + ">")
+}
+
+// columns lays cols side by side, each padded to its widest cell, with
+// two spaces between: a line per row, every one the same width.
+func columns(cols ...[]string) []string {
+	var lines []string
+	for row := range headerHeight {
+		line := ""
+		for c, col := range cols {
+			width := 0
+			for _, cell := range col {
+				width = max(width, ansi.StringWidth(cell))
+			}
+			if c > 0 {
+				line += "  "
+			}
+			cell := ""
+			if row < len(col) {
+				cell = col[row]
+			}
+			line += pad(cell, width)
+		}
+		lines = append(lines, line)
+	}
+	return lines
+}
+
+// globalKeys is whether the header's keys work: nothing that takes the
+// keys for itself is open, as key sends them there first.
+func (m *model) globalKeys() bool {
+	return !m.quitting && !m.confirmQuit && m.plan == nil && m.confirm == nil &&
+		m.add == nil && m.form == nil && m.keyForm == nil && !m.filtering
+}
+
+// canFilter is whether / opens the filter: on the addons table, loaded,
+// with nothing open over it. addonsKey asks it too, so the header and
+// the key agree.
+func (m *model) canFilter() bool {
+	return m.globalKeys() && m.view == viewAddons && !m.describing && !m.help &&
+		m.loaded && !m.noProfiles && m.loadErr == nil
 }
 
 // cutMiddle shortens a path to fit width by cutting its middle, keeping
@@ -144,7 +218,7 @@ func (m *model) scrollable() bool {
 }
 
 // bodyHeight is how many lines the box holds inside its borders.
-func (m *model) bodyHeight() int { return max(1, m.height-5) }
+func (m *model) bodyHeight() int { return max(1, m.height-headerHeight-3) }
 
 // maxBodyOffset is how far describe or help can scroll: until its last
 // line is in view.
@@ -198,7 +272,7 @@ func (m *model) content(width, height int) (string, []string) {
 		return accentStyle.Render("addons"), wrap(width,
 			"No profiles yet.",
 			"",
-			"Press "+boldStyle.Render("2")+" for profiles, where "+boldStyle.Render("A")+
+			"Press "+keyName("2")+" for profiles, where "+keyName("A")+
 				" finds World of Warcraft and makes one for each game client.")
 	case m.loadErr != nil:
 		return accentStyle.Render("addons"), errorLines(width, m.loadErr, m.opts.Running)
@@ -342,9 +416,8 @@ func plain(_ int, s string) string { return s }
 
 // pageSize is how many rows the table shows at once.
 func (m *model) pageSize() int {
-	// Two header lines, the footer, the box's borders and the column
-	// headers.
-	return max(1, m.height-6)
+	// The header, the footer, the box's borders and the column headers.
+	return max(1, m.height-headerHeight-4)
 }
 
 // describe is one addon's details: what the row has at once, and what
@@ -447,7 +520,7 @@ func (m *model) helpLines(width int) []string {
 	section := func(name string, keys ...key) []string {
 		lines := []string{boldStyle.Render(name)}
 		for _, k := range keys {
-			lines = append(lines, ansi.Truncate("  "+accentStyle.Render(pad(k.keys, 16))+k.what, width, "…"))
+			lines = append(lines, ansi.Truncate("  "+keyStyle.Render(pad(k.keys, 16))+k.what, width, "…"))
 		}
 		return append(lines, "")
 	}
@@ -509,12 +582,13 @@ func (m *model) helpEverywhere(section func(string, ...struct{ keys, what string
 	)
 }
 
-// footer is the view's main keys on the left and the status on the
-// right, or the filter while it's open, or the quit question.
+// footer is what can be done on screen, with what's selected, on the
+// left, and the status on the right, or the filter while it's open, or
+// the quit question. Keys that work anywhere are the header's.
 func (m *model) footer() string {
 	switch {
 	case m.confirmQuit:
-		return " " + warnStyle.Render("Quit and cancel "+m.running.name+"? ") + boldStyle.Render("y") + "/" + boldStyle.Render("n")
+		return " " + warnStyle.Render("Quit and cancel "+m.running.name+"? ") + keyName("y") + "/" + keyName("n")
 	case m.filtering:
 		return " " + m.filter.View()
 	}
@@ -538,25 +612,27 @@ func (m *model) footer() string {
 	case m.keyForm != nil:
 		keys = []string{"enter", "save", "esc", "cancel"}
 	case m.view == viewSources:
-		keys = []string{"enter", "set key", "ctrl+d", "remove key", "w", "website", "tab", "addons", "?", "help"}
+		keys = []string{"enter", "set key", "ctrl+d", "remove key", "w", "website"}
 	case m.view == viewProfiles && len(m.profiles) == 0:
-		keys = []string{"A", "find the game", "n", "new", "?", "help", "q", "quit"}
+		keys = []string{"A", "find the game", "n", "new"}
 	case m.view == viewProfiles:
 		keys = []string{"enter", "use", "n", "new", "s", "set", "A", "find the game", "e", "edit",
-			"ctrl+d", "delete", "tab", "sources", "?", "help"}
+			"ctrl+d", "delete"}
 	case m.noProfiles:
-		keys = []string{"2", "profiles", "q", "quit"}
+		// The header has 2, and the box says to press it.
 	case !m.loaded:
-		keys = []string{"q", "quit"}
 	case m.loadErr != nil:
-		keys = []string{"c", "try again", "q", "quit"}
+		keys = []string{"c", "try again"}
 	case m.describing:
 		keys = []string{"u", "update", "ctrl+d", "remove", "o", "open", "esc", "back", "j k", "scroll"}
 	case len(m.rows) == 0:
-		keys = []string{"a", "add", "c", "check", "?", "help", "q", "quit"}
+		keys = []string{"a", "add", "c", "check"}
 	default:
 		keys = []string{"u", "update", "U", "update all", "a", "add", "enter", "describe", "ctrl+d", "remove",
-			"space", "mark", "o", "open", "c", "check", "/", "filter", "?", "help"}
+			"space", "mark", "o", "open", "c", "check"}
+		if m.query != "" {
+			keys = append([]string{"esc", "clear filter"}, keys...)
+		}
 	}
 	// The status comes first; hints that don't fit beside it are left
 	// out whole, from the end, since ? lists them all anyway.
@@ -564,7 +640,7 @@ func (m *model) footer() string {
 	room := m.width - ansi.StringWidth(status) - 2
 	left := ""
 	for i := 0; i < len(keys); i += 2 {
-		hint := boldStyle.Render(keys[i]) + " " + keys[i+1]
+		hint := keyHint(keys[i], keys[i+1])
 		next := left + "  " + hint
 		if left == "" {
 			next = " " + hint

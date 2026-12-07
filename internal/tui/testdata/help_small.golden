@@ -1,5 +1,6 @@
- Profile: forever         [1] addons  2 profiles  3 sources
- Path:    C:\Program Fi…\_forever_\Interface\AddOns  ? help
+ Profile: forever                  <1> addons    <?> help
+ Path:    …ever_\Interface\AddOns  <2> profiles
+                                   <3> sources   <q> quit
 ┌────────────────────────── help ──────────────────────────┐
 │ Addons                                                   │
 │   enter           describe the addon                     │
@@ -9,7 +10,6 @@
 │   ctrl+d          remove the marked addons, or this one  │
 │   space           mark or unmark the addon               │
 │   ctrl+\          clear marks                            │
-│   o               open the addon's page in the browser   │
-│ ↓ 21 more · j k to scroll                                │
+│ ↓ 22 more · j k to scroll                                │
 └──────────────────────────────────────────────────────────┘
- esc close  j k scroll       5 addons · 1 update · 1 failed
+ <esc> close  <j/k> scroll              1 update · 1 failed
