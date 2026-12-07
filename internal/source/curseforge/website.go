@@ -80,7 +80,7 @@ func (w *Website) Resolve(ctx context.Context, id string, f flavor.Flavor) (sour
 					return source.Release{}, fmt.Errorf("curseforge %s: %w: a file has no id or name", id, source.ErrUnexpectedWebsite)
 				}
 				return source.Release{
-					Version:     file.DisplayName,
+					Version:     version(file.DisplayName),
 					DownloadURL: fmt.Sprintf("%s/api/v1/mods/%s/files/%d/download", w.siteURL, project, file.ID),
 				}, nil
 			}
