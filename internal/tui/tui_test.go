@@ -1418,7 +1418,7 @@ func TestAdd(t *testing.T) {
 	}
 }
 
-// ctrl+f asks before adding with Force, saying what it deletes; n brings
+// ctrl+f asks before adding and replacing, saying what it deletes; n brings
 // the dialog back as it was, and adds nothing.
 func TestAddForceConfirm(t *testing.T) {
 	t.Parallel()
@@ -1508,7 +1508,7 @@ func TestAddFailedReopens(t *testing.T) {
 }
 
 // Folders in the way of one addon's several make the hint say folders,
-// and name ctrl+f, which adds it with Force.
+// and name ctrl+f, which adds it, replacing them.
 func TestAddConflictFolders(t *testing.T) {
 	t.Parallel()
 	f := sample()
@@ -1523,7 +1523,7 @@ func TestAddConflictFolders(t *testing.T) {
 	h.keys("ctrl+s")
 	// The box's borders and the wrapping set aside, as the hint wraps.
 	screen := strings.Join(strings.Fields(strings.ReplaceAll(ansi.Strip(h.m.render()), "│", "")), " ")
-	for _, want := range []string{"hint: to remove and replace the addon folders, press ctrl+f to add it with Force"} {
+	for _, want := range []string{"hint: to remove and replace the addon folders, press ctrl+f"} {
 		if !strings.Contains(screen, want) {
 			t.Errorf("screen doesn't say %q:\n%s", want, screen)
 		}

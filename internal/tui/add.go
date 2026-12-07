@@ -14,8 +14,8 @@ import (
 )
 
 // addModal is the add dialog: refs or URLs, one per line, so a list can
-// be pasted. ctrl+s adds them; ctrl+f adds them with Force, replacing
-// folders no addon owns (DESIGN.md §9.5).
+// be pasted. ctrl+s adds them; ctrl+f adds them and replaces folders no
+// addon owns, Add's force (DESIGN.md §9.5).
 type addModal struct {
 	text     textarea.Model
 	problems []string // why lines didn't parse, or Add's failures
@@ -100,9 +100,10 @@ func (m *model) submitAdd(force bool) tea.Cmd {
 	return m.runAdd(refs, false)
 }
 
-// confirmForce asks before adding refs with Force, as it deletes folders
-// no addon owns and ctrl+f is easily pressed out of habit: it's the text
-// area's cursor right. n brings the dialog back as it was.
+// confirmForce asks before adding refs and replacing folders, as it
+// deletes folders no addon owns and ctrl+f is easily pressed out of
+// habit: it's the text area's cursor right. n brings the dialog back as
+// it was.
 func (m *model) confirmForce(a *addModal, refs []ref.Ref) tea.Cmd {
 	lines := make([]string, len(refs))
 	for i, r := range refs {
@@ -114,12 +115,12 @@ func (m *model) confirmForce(a *addModal, refs []ref.Ref) tea.Cmd {
 	}
 	m.bodyOffset = 0
 	m.confirm = &confirmModal{
-		title:    "force add",
-		question: fmt.Sprintf("Add %s to %s with Force?", app.Count(len(refs), "addon"), m.profile),
-		note: "Folders in AddOns that " + what + " and no addon owns, such as ones installed " +
-			"by hand, are deleted and replaced.",
+		title:    "add and replace",
+		question: fmt.Sprintf("Add %s to %s, replacing existing folders?", app.Count(len(refs), "addon"), m.profile),
+		note: "Folders " + what + " that are already in AddOns and that Knapsack doesn't manage, " +
+			"such as ones from a manual install or another addon manager, are deleted and replaced.",
 		lines: lines,
-		yes:   "force add",
+		yes:   "add and replace",
 		onYes: func() tea.Cmd { return m.runAdd(refs, true) },
 		onNo: func() tea.Cmd {
 			m.add = a
@@ -155,9 +156,9 @@ func (m *model) reopenAdd(msg doneMsg) tea.Cmd {
 	}
 	cmd := m.openAdd()
 	a := m.add
-	fix := "press ctrl+f to add it with Force"
+	fix := "press ctrl+f"
 	if len(failed) > 1 {
-		fix = "press ctrl+f to add all of these with Force"
+		fix = "press ctrl+f (it replaces folders for every addon listed)"
 	}
 	lines := make([]string, len(failed))
 	for i, res := range failed {
@@ -180,7 +181,7 @@ func (m *model) addLines(width, height int) []string {
 	a := m.add
 	lines := []string{"Refs or links to add to " + m.profile + ", one per line:", ""}
 	lines = append(lines, strings.Split(a.text.View(), "\n")...)
-	force := wrap(width, faintStyle.Render("ctrl+f: add with Force, replacing folders no addon owns (asks first)"))
+	force := wrap(width, keyName("ctrl+f")+faintStyle.Render(" add, replacing folders Knapsack doesn't manage (asks first)"))
 	// Whole problems while they fit, keeping a line for saying how many
 	// more there are, above a blank line and the ctrl+f note.
 	room := height - len(lines) - 1 - len(force)

@@ -1,11 +1,12 @@
  Profile: forever                                      <1> addons    <?> help
  Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
                                                        <3> sources   <q> quit
-┌───────────────────────────── force add(forever) ─────────────────────────────┐
-│ Add 1 addon to forever with Force?                                           │
+┌────────────────────────── add and replace(forever) ──────────────────────────┐
+│ Add 1 addon to forever, replacing existing folders?                          │
 │                                                                              │
-│   Folders in AddOns that it needs and no addon owns, such as ones installed  │
-│   by hand, are deleted and replaced.                                         │
+│   Folders it needs that are already in AddOns and that Knapsack doesn't      │
+│   manage, such as ones from a manual install or another addon manager, are   │
+│   deleted and replaced.                                                      │
 │   github:kemayo/silverdragon                                                 │
 │                                                                              │
 │                                                                              │
@@ -19,6 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- <y> force add  <n> cancel                                  1 update · 1 failed
+ <y> add and replace  <n> cancel                            1 update · 1 failed
