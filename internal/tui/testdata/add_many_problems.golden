@@ -19,6 +19,6 @@
 │ github:owner/repo                                                            │
 │ … and 16 more                                                                │
 │                                                                              │
-│ ctrl+f: add with Force, replacing folders no addon owns (asks first)         │
+│ <ctrl+f> add, replacing existing folders from prior installs                 │
 └──────────────────────────────────────────────────────────────────────────────┘
- <ctrl+s> add  <ctrl+f> force add  <esc> cancel             1 update · 1 failed
+ <ctrl+s> add  <ctrl+f> add and replace  <esc> cancel       1 update · 1 failed
