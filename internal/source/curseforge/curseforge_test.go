@@ -337,3 +337,25 @@ func TestGameVersionTypes(t *testing.T) {
 		seen[id] = true
 	}
 }
+
+func TestVersion(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct{ name, want string }{
+		{"AtlasLoot Classic Forever 1.6.2-071226-16001.zip", "1.6.2-071226-16001"},
+		{"Details v12.0.1.ZIP", "v12.0.1"},
+		{"Syndicator-290.zip", "Syndicator-290"},
+		{"290", "290"},
+		{"v1.2 Hotfix", "v1.2 Hotfix"},
+		{"Release 3 build.zip", "Release 3 build"},
+		{".zip", ".zip"},
+		{" .zip", " .zip"},
+		{"vendor tools 2.0.zip", "2.0"},
+		{"3D Portraits 1.2.zip", "1.2"},
+		{"Plater 2 Nameplates 1.0.zip", "1.0"},
+		{"Addon vV2 1.0.zip", "1.0"},
+	} {
+		if got := version(tt.name); got != tt.want {
+			t.Errorf("version(%q) = %q, want %q", tt.name, got, tt.want)
+		}
+	}
+}

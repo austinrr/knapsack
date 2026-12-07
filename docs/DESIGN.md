@@ -732,7 +732,10 @@ type Selector struct {
   (prune candidates). An addon is up to date when the resolved release's
   SHA-256 matches state's (§5.3): with a SHA-256 published by the source,
   that's known without downloading; otherwise the release is downloaded and
-  hashed, and `Check` does the same just to compare. `Update` prunes before
+  hashed, and `Check` does the same just to compare. An up-to-date addon
+  isn't reinstalled, but `Update` saves the source's label for it when that
+  changed. `Check` never writes state, so until an update it can show an
+  up-to-date addon's old label beside the new one. `Update` prunes before
   installing, so freed folders are available, and never changes config.
   Without `--prune`, addons only in state come back as `not in config`, so
   the CLI can say they're left installed; a named one is an error, with a
@@ -928,7 +931,9 @@ lookup is the official API's search, or for the website, CFWidget
    reason the official API is the default. No files at all is
    `ErrNotFound`: the API answers an unknown project with an empty list.
 3. The download is `…/mods/{id}/files/{fileId}/download`, which redirects
-   to CurseForge's CDN. `displayName` is `Release.Version`. No checksum is
+   to CurseForge's CDN. `displayName` is `Release.Version`, except that a
+   name that's the file's (`AtlasLoot Classic Forever 1.6.2-….zip`) loses
+   its `.zip` and the words before the version. No checksum is
    published, so `check` downloads to compare, as for Wago.
 4. Statuses are as for Wago's website (§7).
 

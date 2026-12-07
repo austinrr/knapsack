@@ -91,7 +91,7 @@ func (s *Source) Resolve(ctx context.Context, id string, f flavor.Flavor) (sourc
 		return source.Release{}, fmt.Errorf("curseforge %s: %w", id, source.ErrNotDistributed)
 	}
 	// CurseForge's CDN needs no key, so none is sent with the download.
-	return source.Release{Version: newest.DisplayName, DownloadURL: newest.DownloadURL}, nil
+	return source.Release{Version: version(newest.DisplayName), DownloadURL: newest.DownloadURL}, nil
 }
 
 // ID implements source.Identifier: a slug's project ID, found by search,

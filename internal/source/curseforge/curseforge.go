@@ -44,6 +44,40 @@ const (
 // on the website. Both are well under this.
 const maxResponse = 4 << 20
 
+// version is the label shown for a file whose display name is name. Most
+// authors name a file by its version, but some leave the file's name, as
+// "AtlasLoot Classic Forever 1.6.2-071226-16001.zip". Such a name loses
+// its .zip and the words before its version, the first word that starts
+// with a digit, or "v" and a digit, and has a dot in it, so that one is
+// shown as "1.6.2-071226-16001". A word like the "3" in "3D Portraits"
+// isn't taken for a version. Other names are kept as they are, as is one
+// that would be left empty.
+func version(name string) string {
+	n := len(name) - len(".zip")
+	if n <= 0 || !strings.EqualFold(name[n:], ".zip") {
+		return name
+	}
+	fields := strings.Fields(name[:n])
+	if len(fields) == 0 {
+		return name
+	}
+	for i, f := range fields {
+		if isVersion(f) {
+			return strings.Join(fields[i:], " ")
+		}
+	}
+	return strings.Join(fields, " ")
+}
+
+// isVersion reports whether word looks like a version number: a digit,
+// after at most one "v" or "V", and a dot somewhere.
+func isVersion(word string) bool {
+	if word[0] == 'v' || word[0] == 'V' {
+		word = word[1:]
+	}
+	return word != "" && word[0] >= '0' && word[0] <= '9' && strings.Contains(word, ".")
+}
+
 // isID reports whether id is a numeric project ID rather than a slug. Refs
 // are normalized, so an ID has no leading zeros.
 func isID(id string) bool {

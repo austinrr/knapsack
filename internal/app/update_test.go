@@ -149,6 +149,31 @@ func TestUpdateUpToDate(t *testing.T) {
 	}
 }
 
+// When an installed release is current but the source now labels it
+// differently, only its label in state changes.
+func TestUpdateUpToDateRelabels(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	e.src.publish(t, "o/details", "Details")
+	r := mustRef(t, "github:o/details")
+	e.mustAdd(t, r)
+	before := e.loadState(t).Addons[r]
+	e.src.versions["o/details"] = "renamed"
+
+	results, err := e.app.Update(context.Background(), app.Selector{}, app.UpdateOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if diff := cmp.Diff([]app.Action{app.ActionUpToDate}, actions(results)); diff != "" {
+		t.Fatalf("actions (-want +got):\n%s", diff)
+	}
+	want := before
+	want.Version = "renamed"
+	if diff := cmp.Diff(want, e.loadState(t).Addons[r]); diff != "" {
+		t.Errorf("state (-want +got):\n%s", diff)
+	}
+}
+
 // Without a published SHA-256, the release is downloaded to compare, but
 // not reinstalled when it matches.
 func TestUpdateUpToDateWithoutPublishedSum(t *testing.T) {

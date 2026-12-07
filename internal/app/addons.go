@@ -305,6 +305,14 @@ func (a *App) installAll(ctx context.Context, s *session, refs []ref.Ref, force 
 			// Reported below, with install failures.
 		case got[i].current:
 			res.Action, res.Folders = ActionUpToDate, previous.Folders
+			// The addon is installed and current either way, so a label
+			// that can't be saved is only a warning.
+			if v := got[i].release.Version; v != "" && v != previous.Version {
+				if lerr := a.relabel(s, r, v); lerr != nil {
+					res.Warnings = []string{lerr.Error()}
+					a.report(Event{Kind: EventWarned, Profile: s.name, Ref: r, Version: res.Version, Message: lerr.Error()})
+				}
+			}
 			a.report(Event{Kind: EventSkipped, Profile: s.name, Ref: r, Version: res.Version, Message: "up to date"})
 			results[i] = res
 			continue
@@ -364,6 +372,21 @@ func (a *App) installOne(ctx context.Context, s *session, r ref.Ref, f fetched, 
 		return nil, nil, fmt.Errorf("installed, but saving state failed: %w", err)
 	}
 	return folders, warnings, nil
+}
+
+// relabel saves version as r's label, for a release that's installed
+// already but that the source now names differently, as when Knapsack
+// changes how it reads a source's names. Nothing else about r changes.
+func (a *App) relabel(s *session, r ref.Ref, version string) error {
+	previous := s.state.Addons[r]
+	updated := previous
+	updated.Version = version
+	s.state.Addons[r] = updated
+	if err := a.state.Save(s.name, s.state); err != nil {
+		s.state.Addons[r] = previous
+		return fmt.Errorf("up to date, but saving its new label failed: %w", err)
+	}
+	return nil
 }
 
 // othersFolders lists the folders every addon but r owns.
