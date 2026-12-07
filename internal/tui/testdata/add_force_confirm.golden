@@ -4,10 +4,10 @@
 ┌────────────────────────── add and replace(forever) ──────────────────────────┐
 │ Add 1 addon to forever, replacing existing folders?                          │
 │                                                                              │
-│   Folders it needs that are already in AddOns, from a prior install such as  │
-│   a manual one or another addon manager, are deleted and replaced.           │
+│   Folders it needs that are already in AddOns and that Knapsack doesn't      │
+│   manage, such as ones from a manual install or another addon manager, are   │
+│   deleted and replaced.                                                      │
 │   github:kemayo/silverdragon                                                 │
-│                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │

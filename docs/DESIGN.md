@@ -1652,10 +1652,11 @@ There's no check on a timer.
   some don't fit, the problems shown are cut, with how many more, so
   that line stays in view. An addon `Add` can't add opens the dialog
   again with only the failed refs, each with its error and hint: a
-  folder conflict's hint says `press ctrl+f` (adding `which does so for
-  every addon listed` when several failed, as `ctrl-f` forces every
-  line) in place of the CLI's "rerun with --force". The dialog's words
-  say what `ctrl-f` does, replacing existing folders, rather than
+  folder conflict's hint says `press ctrl+f` (adding `(it replaces
+  folders for every addon listed)` when several failed, as `ctrl-f`
+  forces every line) in place of the CLI's "rerun with --force". The dialog's words
+  say what `ctrl-f` does, replacing folders Knapsack doesn't manage,
+  rather than
   "Force", which means nothing to anyone who hasn't used the CLI's
   `--force`. An addon `Add` adopts (installed already, not in config) is left unchecked, since it's recorded at the version on
   disk. An empty profile says `a` adds one.

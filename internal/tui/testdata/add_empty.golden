@@ -10,7 +10,7 @@
 │ ┃                                                                            │
 │ ┃                                                                            │
 │                                                                              │
-│ <ctrl+f> add, replacing existing folders from prior installs                 │
+│ <ctrl+f> add, replacing folders Knapsack doesn't manage (asks first)         │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -21,4 +21,4 @@
 │                                                                              │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- <ctrl+s> add  <ctrl+f> add and replace  <esc> cancel       1 update · 1 failed
+ <ctrl+s> add  <esc> cancel  <ctrl+f> add and replace       1 update · 1 failed
