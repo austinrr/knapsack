@@ -1373,8 +1373,9 @@ does. Like the CLI, it never decides anything itself: every action is one
 ### 9.1 Layout
 
 ```
- Profile: forever                                [1] addons  2 profiles  3 sources
- Path:    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns   ? help
+ Profile: forever                                            <1> addons    <?> help
+ Path:    C:\Program Files (x86)\World…\_forever_\Interface\AddOns  <2> profiles  </> filter
+                                                             <3> sources   <q> quit
 ┌─────────────────────────────── addons[6] ───────────────────────────────────────┐
 │   NAME↑            VERSION   AVAILABLE   STATUS                 SOURCE          │
 │ ● Baganator        851       854         ↑ update available     github          │
@@ -1383,17 +1384,32 @@ does. Like the CLI, it never decides anything itself: every action is one
 │   Leatrix Maps     —         1.4.2       ○ not installed        github          │
 │   WeakAuras        5.17.1    —           ✗ unknown              github          │
 └─────────────────────────────────────────────────────────────────────────────────┘
- a add  u update  U update all  enter describe  ctrl-d remove  / filter   2 updates
+ <u> update  <U> update all  <a> add  <enter> describe  <ctrl+d> remove  2 updates
 ```
 
 - **Header**: the current profile and its AddOns path, labeled, each on its
   own line. A path too long for the line is cut in the middle, keeping the
   client folder (`C:\Program Files…\_forever_\Interface\AddOns`), and
-  shortened with `~` as `profiles list` does. On the right, the views,
-  with the current one bracketed and highlighted, and `? help`.
-- **Footer**: the current view's most-used keys on the left; `?` lists
-  all of them. On the right, the status: counts after a check, the last
-  result, or an error with its hint, in red. A result ("forever: 1
+  shortened with `~` as `profiles list` does. On the right, as k9s has,
+  two columns of the keys that work anywhere: the views, the current one
+  underlined and highlighted, so it's marked without color too; then
+  `<?> help`, `</> filter` and `<q> quit`. `</> filter` shows only where
+  `/` opens the filter, the addons table, but its place is kept, so the
+  keys don't move from view to view. While a dialog, form, plan,
+  question or the filter has the keys, the header's are dimmed, in their
+  places, since they don't work there (`q` in the add dialog is text).
+- **Keys** in the header and footer are written as k9s writes them,
+  `<u> update`, the key in angle brackets and bright blue, so keys and
+  what they do are told apart at a glance; keys that do the same are one
+  hint, `<j/k>`. Help colors its keys the same.
+- **Footer**: what can be done on screen, with what's selected: the
+  addon, profile or source under the cursor, describe, or the open
+  dialog. It never repeats the header's keys; `<esc> clear filter` comes
+  first while a filter narrows the table. `?` lists every key. On the
+  right, the status: what needs doing after a check (`2 updates · 1
+  failed`, or `no updates`; the box's title counts the addons, so the
+  status doesn't, leaving the room for keys), the last result, or an
+  error with its hint, in red. A result ("forever: 1
   upgraded") is said until the next key, as k9s flashes it; a job's
   error stays until the next action, so a reload can't hide it. When
   they don't all fit, hints are left out whole, from the end.

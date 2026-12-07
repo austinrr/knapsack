@@ -62,12 +62,17 @@ func (m *model) summary(rows []row) string {
 	if checking > 0 {
 		return fmt.Sprintf("%s checking, %d of %d done", m.spinner(), len(rows)-checking, len(rows))
 	}
-	parts := []string{app.Count(len(rows), "addon")}
+	// The box's title counts the addons, so this says only what needs
+	// doing, keeping the footer's room for keys.
+	var parts []string
 	if updates > 0 {
 		parts = append(parts, app.Count(updates, "update"))
 	}
 	if failed > 0 {
 		parts = append(parts, fmt.Sprintf("%d failed", failed))
+	}
+	if len(parts) == 0 && len(rows) > 0 {
+		return "no updates"
 	}
 	return strings.Join(parts, " · ")
 }

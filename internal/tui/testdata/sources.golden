@@ -1,5 +1,6 @@
- Profile: forever                             1 addons  2 profiles  [3] sources
- Path:    C:\Program Files (x86)\World of W…\_forever_\Interface\AddOns  ? help
+ Profile: forever                                      <1> addons    <?> help
+ Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
+                                                       <3> sources   <q> quit
 ┌───────────────────────────────── sources[3] ─────────────────────────────────┐
 │   NAME         STATUS      READ VIA       KEY                                │
 │   github       ready       official API   from gh auth token                 │
@@ -19,6 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- enter set key  ctrl+d remove key  w website     5 addons · 1 update · 1 failed
+ <enter> set key  <ctrl+d> remove key  <w> website          1 update · 1 failed

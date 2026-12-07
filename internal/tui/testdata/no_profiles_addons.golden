@@ -1,11 +1,11 @@
- Profile: —                                   [1] addons  2 profiles  3 sources
- Path:    —                                                              ? help
+ Profile: —                                            <1> addons    <?> help
+ Path:    —                                            <2> profiles
+                                                       <3> sources   <q> quit
 ┌─────────────────────────────────── addons ───────────────────────────────────┐
 │ No profiles yet.                                                             │
 │                                                                              │
-│ Press 2 for profiles, where A finds World of Warcraft and makes one for each │
-│ game client.                                                                 │
-│                                                                              │
+│ Press <2> for profiles, where <A> finds World of Warcraft and makes one for  │
+│ each game client.                                                            │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -21,4 +21,4 @@
 │                                                                              │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- 2 profiles  q quit
+

@@ -593,6 +593,39 @@ func TestDescribe(t *testing.T) {
 	h.golden("checked")
 }
 
+// The header has the keys that work anywhere, with / filter only where
+// it opens the filter; the footer has only what's on screen.
+func TestHeaderFooterKeys(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t, sample(), Options{})
+	for _, tt := range []struct {
+		keys   []string
+		filter bool
+	}{
+		{nil, true},
+		{[]string{"enter"}, false}, // describe
+		{[]string{"esc", "2"}, false},
+		{[]string{"3"}, false},
+	} {
+		h.keys(tt.keys...)
+		header := ansi.Strip(strings.Join(h.m.header(), "\n"))
+		for _, want := range []string{"<?> help", "<q> quit", "<1> addons", "<2> profiles", "<3> sources"} {
+			if !strings.Contains(header, want) {
+				t.Errorf("after %v: header doesn't say %q:\n%s", tt.keys, want, header)
+			}
+		}
+		if got := strings.Contains(header, "</> filter"); got != tt.filter {
+			t.Errorf("after %v: header has / filter %v, want %v", tt.keys, got, tt.filter)
+		}
+		footer := ansi.Strip(h.m.footer())
+		for _, not := range []string{"<?>", "</>", "<q>", "<tab>", "<1>", "<2>", "<3>"} {
+			if strings.Contains(footer, not) {
+				t.Errorf("after %v: footer %q repeats the header's %q", tt.keys, footer, not)
+			}
+		}
+	}
+}
+
 func TestFilter(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, sample(), Options{})
@@ -1533,7 +1566,7 @@ func TestAddOverLoadError(t *testing.T) {
 	if title, _ := h.m.content(76, 19); !strings.Contains(ansi.Strip(title), "add(") {
 		t.Errorf("box title = %q, want the add dialog's", ansi.Strip(title))
 	}
-	if got := ansi.Strip(h.m.footer()); !strings.Contains(got, "ctrl+s add") {
+	if got := ansi.Strip(h.m.footer()); !strings.Contains(got, "<ctrl+s> add") {
 		t.Errorf("footer = %q, want the dialog's keys", got)
 	}
 }
@@ -1876,6 +1909,36 @@ func TestNoProfilesAddonsView(t *testing.T) {
 	h := newHarness(t, &fake{}, Options{})
 	h.keys("1")
 	h.golden("no_profiles_addons")
+	// There's nothing to filter, so / doesn't open it, as the header
+	// doesn't offer it; and the footer doesn't repeat the header's 2.
+	h.keys("/")
+	if h.m.filtering {
+		t.Error("/ opened the filter with no profiles")
+	}
+	if got := ansi.Strip(h.m.footer()); strings.Contains(got, "<2>") {
+		t.Errorf("footer = %q, repeats the header's <2>", got)
+	}
+}
+
+// While something that takes the keys for itself is open, the header's
+// keys don't work, so they're dimmed: q in the add dialog is text.
+func TestHeaderKeysDimmed(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t, sample(), Options{})
+	if !h.m.globalKeys() {
+		t.Fatal("header keys off on the addons table")
+	}
+	for _, keys := range [][]string{{"a"}, {"esc", "/"}, {"esc", "esc", "U"}} {
+		h.keys(keys...)
+		if h.m.globalKeys() || h.m.canFilter() {
+			t.Errorf("after %v: header keys on %v, filter %v; want both off", keys, h.m.globalKeys(), h.m.canFilter())
+		}
+	}
+	h.keys("esc")
+	h.keys("?")
+	if !h.m.globalKeys() || h.m.canFilter() {
+		t.Errorf("in help: header keys %v, filter %v; want keys on, filter off", h.m.globalKeys(), h.m.canFilter())
+	}
 }
 
 // An older read of the profiles, answering after a later one, is

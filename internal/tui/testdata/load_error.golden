@@ -1,5 +1,6 @@
- Profile: retial                              [1] addons  2 profiles  3 sources
- Path:    —                                                              ? help
+ Profile: retial                                       <1> addons    <?> help
+ Path:    —                                            <2> profiles
+                                                       <3> sources   <q> quit
 ┌─────────────────────────────────── addons ───────────────────────────────────┐
 │ error: unknown profile "retial"                                              │
 │ hint: run `knapsack profiles list` to see your profiles                      │
@@ -19,6 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- c try again  q quit
+ <c> try again

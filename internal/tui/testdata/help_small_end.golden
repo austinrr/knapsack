@@ -1,7 +1,7 @@
- Profile: forever         [1] addons  2 profiles  3 sources
- Path:    C:\Program Fi…\_forever_\Interface\AddOns  ? help
+ Profile: forever                  <1> addons    <?> help
+ Path:    …ever_\Interface\AddOns  <2> profiles
+                                   <3> sources   <q> quit
 ┌────────────────────────── help ──────────────────────────┐
-│   j k             scroll, when it doesn't fit            │
 │                                                          │
 │ Everywhere                                               │
 │   1 2 3  tab      addons, profiles, sources view         │
@@ -12,4 +12,4 @@
 │   q  ctrl+c       quit                                   │
 │                                                          │
 └──────────────────────────────────────────────────────────┘
- esc close  j k scroll       5 addons · 1 update · 1 failed
+ <esc> close  <j/k> scroll              1 update · 1 failed

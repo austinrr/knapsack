@@ -1,5 +1,6 @@
- Profile: forever                             [1] addons  2 profiles  3 sources
- Path:    C:\Program Files (x86)\World of W…\_forever_\Interface\AddOns  ? help
+ Profile: forever                                      <1> addons    <?> help
+ Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles  </> filter
+                                                       <3> sources   <q> quit
 ┌───────────────────────── addons(forever)[2/5] /wag ──────────────────────────┐
 │   NAME       VERSION   AVAILABLE   STATUS         SOURCE                     │
 │   Details!   11.2.0    11.2.0      ✓ up to date   wago                       │
@@ -19,6 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- u update  U update all  a add  enter describe              2 addons · 1 failed
+ <esc> clear filter  <u> update  <U> update all  <a> add               1 failed

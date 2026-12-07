@@ -1,7 +1,7 @@
- Profile: forever                             [1] addons  2 profiles  3 sources
- Path:    C:\Program Files (x86)\World of W…\_forever_\Interface\AddOns  ? help
+ Profile: forever                                      <1> addons    <?> help
+ Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
+                                                       <3> sources   <q> quit
 ┌────────────────────────── describe(forever/Plater) ──────────────────────────┐
-│             error: wago plater: rate limited                                 │
 │             hint: wait a minute and press c to check again                   │
 │ Author:     —                                                                │
 │ Notes:      —                                                                │
@@ -21,4 +21,4 @@
 │             DBM-Challenges                                                   │
 │ Source:     https://addons.wago.io/addons/plater                             │
 └──────────────────────────────────────────────────────────────────────────────┘
- u update  ctrl+d remove  o open  esc back       5 addons · 1 update · 1 failed
+ <u> update  <ctrl+d> remove  <o> open  <esc> back          1 update · 1 failed

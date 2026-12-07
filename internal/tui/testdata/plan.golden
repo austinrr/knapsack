@@ -1,5 +1,6 @@
- Profile: forever                             [1] addons  2 profiles  3 sources
- Path:    C:\Program Files (x86)\World of W…\_forever_\Interface\AddOns  ? help
+ Profile: forever                                      <1> addons    <?> help
+ Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
+                                                       <3> sources   <q> quit
 ┌────────────────────────────── update(forever) ───────────────────────────────┐
 │ Upgrade                                                                      │
 │   Baganator     851 → 854                                                    │
@@ -19,6 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- enter update  space check box  j k move  esc cancel         1 addon · 1 update
+ <enter> update  <space> check box  <j/k> move  <esc> cancel           1 update
