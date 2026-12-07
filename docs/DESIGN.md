@@ -1626,13 +1626,19 @@ There's no check on a timer.
   it's open). Each line is parsed with `ref.Parse` on `ctrl-s`; if any
   fails, the dialog stays open, says which lines and why (`line 2:
   invalid addon ref …`), and nothing runs, as a malformed ref is a usage
-  error in the CLI (§8.6). `tab` moves to the Force box, which sets
-  `Add`'s `force`. When some don't fit, the problems shown are cut,
-  with how many more, so the Force box stays in view. An addon `Add`
-  can't add opens the dialog again with only the failed refs, each with
-  its error and hint, and Force as it was: a folder conflict's fix is a
-  tab and a space away, and its hint says `check Force` in place of the
-  CLI's "rerun with --force". An addon `Add` adopts (installed already, not in
+  error in the CLI (§8.6). `ctrl-f` does the same with `Add`'s `force`
+  set, so both ways to add are a key each, with no box to tab to. As
+  Force deletes folders and `ctrl-f` is the text area's cursor right
+  (the arrow key still is), easily pressed out of habit, it asks first,
+  listing the refs and saying what's deleted; `n` brings the dialog back
+  as it was. A faint line under the problems says what `ctrl-f` does.
+  `tab` is ignored, as a tab in a ref would only fail to parse. When
+  some don't fit, the problems shown are cut, with how many more, so
+  that line stays in view. An addon `Add` can't add opens the dialog
+  again with only the failed refs, each with its error and hint: a
+  folder conflict's hint says `press ctrl+f to add it with Force` (`all
+  of these`, when several failed, as `ctrl-f` forces every line) in
+  place of the CLI's "rerun with --force". An addon `Add` adopts (installed already, not in
   config) is left unchecked, since it's recorded at the version on
   disk. An empty profile says `a` adds one.
 - **Set key**: `textinput` in password mode, so the key is never drawn,

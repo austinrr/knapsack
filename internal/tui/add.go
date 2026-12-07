@@ -14,15 +14,11 @@ import (
 )
 
 // addModal is the add dialog: refs or URLs, one per line, so a list can
-// be pasted, and a Force box (DESIGN.md §9.5).
+// be pasted. ctrl+s adds them; ctrl+f adds them with Force, replacing
+// folders no addon owns (DESIGN.md §9.5).
 type addModal struct {
 	text     textarea.Model
-	force    bool
-	onForce  bool     // the Force box has the focus, not the text
-	problems []string // why lines didn't parse, from the last ctrl+s
-	// conflicts is how many folders Add found in the way, when the dialog
-	// opened again on its failures, for Force's label.
-	conflicts int
+	problems []string // why lines didn't parse, or Add's failures
 }
 
 func (m *model) openAdd() tea.Cmd {
@@ -43,45 +39,27 @@ func (m *model) openAdd() tea.Cmd {
 // addWidth is the text area's width: the box's, less its prompt.
 func (m *model) addWidth() int { return max(1, m.width-6) }
 
-// addInput is a key or a paste for the dialog's text. A paste while the
-// Force box has the focus moves it back to the text, rather than being
-// lost.
+// addInput is a key or a paste for the dialog's text.
 func (m *model) addInput(msg tea.Msg) tea.Cmd {
-	var focus tea.Cmd
-	if m.add.onForce {
-		if _, paste := msg.(tea.PasteMsg); !paste {
-			return nil
-		}
-		m.add.onForce = false
-		focus = m.add.text.Focus()
-	}
 	var cmd tea.Cmd
 	m.add.text, cmd = m.add.text.Update(msg)
-	return tea.Batch(focus, cmd)
+	return cmd
 }
 
+// addKey takes the dialog's keys. ctrl+f is the text area's cursor right
+// too, which the arrow key still does.
 func (m *model) addKey(k tea.KeyPressMsg) tea.Cmd {
-	a := m.add
 	switch s := k.String(); s {
 	case "esc":
 		m.add = nil
 	case "ctrl+c":
 		return m.globalKey(s)
-	case "tab", "shift+tab":
-		a.onForce = !a.onForce
-		if a.onForce {
-			a.text.Blur()
-			return nil
-		}
-		return a.text.Focus()
 	case "ctrl+s":
-		return m.submitAdd()
-	case "space":
-		if a.onForce {
-			a.force = !a.force
-			return nil
-		}
-		return m.addInput(k)
+		return m.submitAdd(false)
+	case "ctrl+f":
+		return m.submitAdd(true)
+	case "tab", "shift+tab":
+		// Not text: a tab in a ref would only make it fail to parse.
 	default:
 		return m.addInput(k)
 	}
@@ -91,7 +69,9 @@ func (m *model) addKey(k tea.KeyPressMsg) tea.Cmd {
 // submitAdd parses every line; if any fails, the dialog stays open with
 // why and nothing runs, as a malformed ref is a usage error in the CLI
 // (DESIGN.md §8.6).
-func (m *model) submitAdd() tea.Cmd {
+//
+// force replaces folders no addon owns.
+func (m *model) submitAdd(force bool) tea.Cmd {
 	a := m.add
 	var refs []ref.Ref
 	a.problems = nil
@@ -114,7 +94,39 @@ func (m *model) submitAdd() tea.Cmd {
 		return nil
 	}
 	m.add = nil
-	return m.runAdd(refs, a.force)
+	if force {
+		return m.confirmForce(a, refs)
+	}
+	return m.runAdd(refs, false)
+}
+
+// confirmForce asks before adding refs with Force, as it deletes folders
+// no addon owns and ctrl+f is easily pressed out of habit: it's the text
+// area's cursor right. n brings the dialog back as it was.
+func (m *model) confirmForce(a *addModal, refs []ref.Ref) tea.Cmd {
+	lines := make([]string, len(refs))
+	for i, r := range refs {
+		lines[i] = boldStyle.Render(r.String())
+	}
+	what := "it needs"
+	if len(refs) > 1 {
+		what = "they need"
+	}
+	m.bodyOffset = 0
+	m.confirm = &confirmModal{
+		title:    "force add",
+		question: fmt.Sprintf("Add %s to %s with Force?", app.Count(len(refs), "addon"), m.profile),
+		note: "Folders in AddOns that " + what + " and no addon owns, such as ones installed " +
+			"by hand, are deleted and replaced.",
+		lines: lines,
+		yes:   "force add",
+		onYes: func() tea.Cmd { return m.runAdd(refs, true) },
+		onNo: func() tea.Cmd {
+			m.add = a
+			return a.text.Focus()
+		},
+	}
+	return nil
 }
 
 // runAdd queues Add for the refs.
@@ -124,13 +136,13 @@ func (m *model) runAdd(refs []ref.Ref, force bool) tea.Cmd {
 	return m.enqueue(job{kind: jobAdd, profile: profile, name: "adding", writes: true,
 		run: func(ctx context.Context) tea.Msg {
 			res, err := a.Add(ctx, profile, refs, force)
-			return doneMsg{kind: jobAdd, profile: profile, refs: refs, force: force, results: res, err: err}
+			return doneMsg{kind: jobAdd, profile: profile, refs: refs, results: res, err: err}
 		}})
 }
 
 // reopenAdd opens the dialog again on the addons Add couldn't add, each
-// with why and its hint, so a folder conflict's fix, Force, is a tab and
-// a space away rather than lost with the closed dialog.
+// with why and its hint, so a folder conflict's fix, ctrl+f, is a key
+// away rather than lost with the closed dialog.
 func (m *model) reopenAdd(msg doneMsg) tea.Cmd {
 	var failed []app.Result
 	for _, res := range msg.results {
@@ -143,14 +155,14 @@ func (m *model) reopenAdd(msg doneMsg) tea.Cmd {
 	}
 	cmd := m.openAdd()
 	a := m.add
-	a.force = msg.force
+	fix := "press ctrl+f to add it with Force"
+	if len(failed) > 1 {
+		fix = "press ctrl+f to add all of these with Force"
+	}
 	lines := make([]string, len(failed))
 	for i, res := range failed {
 		lines[i] = res.Ref.String()
-		if ce, ok := errors.AsType[*app.FolderConflictError](res.Err); ok {
-			a.conflicts += len(ce.Folders)
-		}
-		err := conflictHint(res.Err, "check Force")
+		err := conflictHint(res.Err, fix)
 		p := err.Error() // which names the addon
 		var ue *app.UserError
 		if errors.As(err, &ue) && ue.Hint != "" {
@@ -163,14 +175,15 @@ func (m *model) reopenAdd(msg doneMsg) tea.Cmd {
 }
 
 // addLines draws the dialog in height lines: the problems are cut to
-// what fits, so the Force box below them is always in view.
+// what fits, so what ctrl+f does, below them, is always in view.
 func (m *model) addLines(width, height int) []string {
 	a := m.add
 	lines := []string{"Refs or links to add to " + m.profile + ", one per line:", ""}
 	lines = append(lines, strings.Split(a.text.View(), "\n")...)
+	force := wrap(width, faintStyle.Render("ctrl+f: add with Force, replacing folders no addon owns (asks first)"))
 	// Whole problems while they fit, keeping a line for saying how many
-	// more there are, above a blank line and the Force box.
-	room := height - len(lines) - 2
+	// more there are, above a blank line and the ctrl+f note.
+	room := height - len(lines) - 1 - len(force)
 	for i, p := range a.problems {
 		wrapped := wrap(width, errorStyle.Render("✗ ")+p)
 		last := i == len(a.problems)-1
@@ -181,15 +194,7 @@ func (m *model) addLines(width, height int) []string {
 		lines = append(lines, wrapped...)
 		room -= len(wrapped)
 	}
-	box := "[ ]"
-	if a.force {
-		box = "[x]"
-	}
-	force := box + " Force: remove and replace the " + addonFolders(a.conflicts)
-	if a.onForce {
-		force = cursorStyle.Render(force)
-	}
-	return append(lines, "", force)
+	return append(append(lines, ""), force...)
 }
 
 // openPage opens url in the browser, saying so in the status line.

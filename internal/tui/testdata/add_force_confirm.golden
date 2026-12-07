@@ -1,0 +1,24 @@
+ Profile: forever                             [1] addons  2 profiles  3 sources
+ Path:    C:\Program Files (x86)\World of W…\_forever_\Interface\AddOns  ? help
+┌───────────────────────────── force add(forever) ─────────────────────────────┐
+│ Add 1 addon to forever with Force?                                           │
+│                                                                              │
+│   Folders in AddOns that it needs and no addon owns, such as ones installed  │
+│   by hand, are deleted and replaced.                                         │
+│   github:kemayo/silverdragon                                                 │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ y force add  n cancel                           5 addons · 1 update · 1 failed

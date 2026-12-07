@@ -9,10 +9,10 @@
 │ ┃                                                                            │
 │ ┃                                                                            │
 │ ✗ github kemayo/silverdragon: folders already exist and this addon doesn't   │
-│ own them: SilverDragon · hint: to remove and replace the addon folder, check │
-│ Force                                                                        │
+│ own them: SilverDragon · hint: to remove and replace the addon folder, press │
+│ ctrl+f to add it with Force                                                  │
 │                                                                              │
-│ [ ] Force: remove and replace the addon folder                               │
+│ ctrl+f: add with Force, replacing folders no addon owns (asks first)         │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -21,4 +21,4 @@
 │                                                                              │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- ctrl+s add  tab force box  esc cancel           forever: 1 unchanged, 1 failed
+ ctrl+s add  ctrl+f force add  esc cancel        forever: 1 unchanged, 1 failed
