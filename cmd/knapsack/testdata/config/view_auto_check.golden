@@ -1,0 +1,10 @@
+# exit: 0
+# stdout:
+current_profile = "forever"
+auto_check = "30m"
+
+[profiles.forever]
+path = "<home>/wow/_forever_/Interface/AddOns"
+flavor = "forever"
+addons = []
+# stderr:

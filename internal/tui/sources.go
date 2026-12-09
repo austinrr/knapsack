@@ -303,6 +303,9 @@ func (m *model) forgetSource(source string) bool {
 func (m *model) sourcesTable(width int) (string, []string) {
 	title := accentStyle.Render("sources") + fmt.Sprintf("[%d]", len(m.sources))
 	if !m.sourcesRead {
+		if m.sourcesErr != nil {
+			return title, []string{readFailed(m.sourcesErr, width)}
+		}
 		return title, []string{faintStyle.Render(m.spinner() + " loading")}
 	}
 	headers := []string{"NAME", "STATUS", "READ VIA", "KEY"}

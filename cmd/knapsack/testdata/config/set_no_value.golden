@@ -1,0 +1,5 @@
+# exit: 2
+# stdout:
+# stderr:
+error: knapsack config set needs a setting and a value
+hint: for example, `knapsack config set auto_check 1h`; `knapsack config set --help` shows more

@@ -190,6 +190,19 @@ func TestConfigCommands(t *testing.T) {
 			args: []string{"config", "view"}},
 		{name: "config/view_json", config: configWithKey, args: []string{"config", "view", "-o", "json"}},
 		{name: "config/view_empty", args: []string{"config", "view"}},
+		{name: "config/view_auto_check", setup: [][]string{addForever, {"config", "set", "auto_check", "30m"}},
+			args: []string{"config", "view"}},
+
+		// set
+		{name: "config/set_help", args: []string{"config", "set", "--help"}},
+		{name: "config/set", args: []string{"config", "set", "auto_check", "60m"}},
+		{name: "config/set_already", setup: [][]string{{"config", "set", "auto_check", "1h"}},
+			args: []string{"config", "set", "auto_check", "1h"}},
+		{name: "config/set_off", setup: [][]string{{"config", "set", "auto_check", "1h"}},
+			args: []string{"config", "set", "auto_check", "off"}},
+		{name: "config/set_too_often", args: []string{"config", "set", "auto_check", "5m"}},
+		{name: "config/set_unknown", args: []string{"config", "set", "auto_chek", "1h"}},
+		{name: "config/set_no_value", args: []string{"config", "set", "auto_check"}},
 
 		// Global flags and broken config.
 		{name: "profiles/config_flag",

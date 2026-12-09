@@ -1,0 +1,24 @@
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles
+ Checks:  off                                      < 3 > sources   < q > quit
+                                                   < 4 > settings
+┌──────────────────────────────────── help ────────────────────────────────────┐
+│ Settings, for all of Knapsack                                                │
+│   → l  enter      change the setting to its next value                       │
+│   ← h             change it to its previous value                            │
+│                                                                              │
+│ Everywhere                                                                   │
+│   1 2 3 4  tab    addons, profiles, sources, settings view                   │
+│   j k  ↓ ↑        move                                                       │
+│   g G             top, bottom                                                │
+│   ctrl+f ctrl+b   page down, up                                              │
+│   ?               this help; esc closes it                                   │
+│   q  ctrl+c       quit                                                       │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ < esc > close  < j / k > scroll                            1 update · 1 failed

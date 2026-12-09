@@ -1,6 +1,7 @@
- Profile: classic-era-hardcore-te… <1> addons    <?> help
- Path:    …_era_/Interface/AddOns  <2> profiles  </> filter
-                                   <3> sources   <q> quit
+ Profile: classic-era-hardcor… < 1 > addons    < ? > help
+ Path:    …_/Interface/AddOns  < 2 > profiles  < / > filter
+ Checks:  off                  < 3 > sources   < q > quit
+                               < 4 > settings
 ┌─────── addons(classic-era-hardcore-test-copy)[5] ────────┐
 │   NAME               VERSION   AVAILABLE   STATUS      … │
 │   Baganator, the …   851       854         ↑ update ava… │
@@ -10,6 +11,5 @@
 │   WeakAuras          5.17.1    —           ! not in con… │
 │                                                          │
 │                                                          │
-│                                                          │
 └──────────────────────────────────────────────────────────┘
- <u> update  <U> update all  <a> add    1 update · 1 failed
+ < u > update  < U > update all         1 update · 1 failed

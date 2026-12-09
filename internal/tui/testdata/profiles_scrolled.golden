@@ -1,9 +1,9 @@
- Profile: forever                  <1> addons    <?> help
- Path:    …ever_\Interface\AddOns  <2> profiles
-                                   <3> sources   <q> quit
+ Profile: forever              < 1 > addons    < ? > help
+ Path:    …_\Interface\AddOns  < 2 > profiles
+ Checks:  off                  < 3 > sources   < q > quit
+                               < 4 > settings
 ┌────────────────────── profiles[22] ──────────────────────┐
 │   NAME          FLAVOR    ADDONS   PATH                  │
-│   test-12       retail    0        …il_/Interface/AddOns │
 │   test-13       retail    0        …il_/Interface/AddOns │
 │   test-14       retail    0        …il_/Interface/AddOns │
 │   test-15       retail    0        …il_/Interface/AddOns │
@@ -12,4 +12,4 @@
 │   test-18       retail    0        …il_/Interface/AddOns │
 │   test-19       retail    0        …il_/Interface/AddOns │
 └──────────────────────────────────────────────────────────┘
- <enter> use  <n> new  <s> set          1 update · 1 failed
+ < enter > use  < n > new  < s > set    1 update · 1 failed

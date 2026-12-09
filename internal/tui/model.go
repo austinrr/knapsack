@@ -68,6 +68,7 @@ type loadedMsg struct {
 // stopped.
 type checkedMsg struct {
 	profile string
+	auto    bool // the timer's, not c's
 	listing app.Listing
 	err     error
 }
@@ -153,11 +154,33 @@ type model struct {
 	// sourcesRead is whether a read has answered; githubKeyKnown whether
 	// GitHub's token has been looked for, which is once a session.
 	sourcesRead    bool
+	sourcesErr     error
 	githubKey      string
 	githubKeyKnown bool
 	scursor        int
 	sreads         int
 	keyForm        *keyForm
+	// The settings view's: each setting, the cursor, and reads as
+	// preads counts the profiles'.
+	settings       []app.Setting
+	settingsLoaded bool
+	settingsErr    error
+	setcursor      int
+	streads        int
+	// settingSaves is how many saves of a setting are on their way: until
+	// the last is done, a read of the settings is older than what's shown.
+	settingSaves int
+	// autoCheck is how often the profile shown is checked, from
+	// auto_check; nextCheck when the timer goes off, and autoGen which
+	// timer is current (autoCheckMsg). after starts a timer, tea.Tick;
+	// tests record it instead, as the harness runs commands at once.
+	autoCheck time.Duration
+	nextCheck time.Time
+	autoGen   int
+	after     func(time.Duration, tea.Msg) tea.Cmd
+	// autoErr is why the last automatic check failed, said in the header,
+	// not the footer, which is the last action's.
+	autoErr error
 
 	// openURL opens a page in the browser; blink is whether text cursors
 	// blink. Tests replace the one and turn off the other.
@@ -199,11 +222,14 @@ func newModel(ctx context.Context, a backend, opts Options, b *bus, rep *reporte
 	ctx, cancel := context.WithCancel(ctx)
 	return &model{
 		ctx: ctx, cancel: cancel, a: a, rep: rep, opts: opts, bus: b,
-		marks:     map[ref.Ref]bool{},
-		stages:    map[ref.Ref]stage{},
-		warnings:  map[ref.Ref][]string{},
-		openURL:   openBrowser,
-		exec:      tea.Exec,
+		marks:    map[ref.Ref]bool{},
+		stages:   map[ref.Ref]stage{},
+		warnings: map[ref.Ref][]string{},
+		openURL:  openBrowser,
+		exec:     tea.Exec,
+		after: func(d time.Duration, msg tea.Msg) tea.Cmd {
+			return tea.Tick(d, func(time.Time) tea.Msg { return msg })
+		},
 		blink:     true,
 		now:       time.Now,
 		spin:      spin,
@@ -216,8 +242,10 @@ func newModel(ctx context.Context, a backend, opts Options, b *bus, rep *reporte
 	}
 }
 
+// Init loads the profile and reads the settings, which start the
+// auto-check timer.
 func (m *model) Init() tea.Cmd {
-	return m.enqueue(m.loadJob())
+	return tea.Batch(m.enqueue(m.loadJob()), m.settingsCmd())
 }
 
 // enqueue adds j to the queue, starting it if nothing is running.
@@ -317,12 +345,15 @@ func (m *model) loadJob() job {
 
 // checkJob asks each addon's source for its newest release, as list
 // does, with each row sent as it's finished.
-func (m *model) checkJob() job {
+func (m *model) checkJob() job { return m.checkJobFor(false) }
+
+// checkJobFor is checkJob, for the auto-check timer when auto.
+func (m *model) checkJobFor(auto bool) job {
 	a, b, profile := m.a, m.bus, m.profile
 	return job{kind: jobCheck, profile: profile, name: "checking", run: func(ctx context.Context) tea.Msg {
 		l, err := a.List(ctx, app.Selector{Profiles: []string{profile}},
 			app.ListOptions{Check: true, Watch: watcher{bus: b, profile: profile}})
-		return checkedMsg{profile: profile, listing: l, err: err}
+		return checkedMsg{profile: profile, auto: auto, listing: l, err: err}
 	}}
 }
 
@@ -382,14 +413,19 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if msg.err != nil {
 			m.err = msg.err // the last list stays, to see what failed
+			m.sourcesErr = msg.err
 			return m, nil
 		}
-		m.sources, m.sourcesRead = msg.sources, true
+		m.sources, m.sourcesRead, m.sourcesErr = msg.sources, true, nil
 		if msg.githubKnown {
 			m.githubKey, m.githubKeyKnown = msg.githubKey, true
 		}
 		m.scursor = max(0, min(m.scursor, len(m.sources)-1))
 		return m, nil
+	case settingsMsg:
+		return m, m.settingsRead(msg)
+	case autoCheckMsg:
+		return m, m.autoChecked(msg)
 	case openedMsg:
 		// Opening a page is an action: it replaces the last error, as
 		// any does (DESIGN.md §9.1).
@@ -464,6 +500,9 @@ func (m *model) result(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 		// m.err stays: it's a job's, until the next action (DESIGN.md §9.1).
+		if msg.profile != m.profile {
+			m.autoErr = nil // another profile's
+		}
 		m.profile, m.path = msg.profile, msg.path
 		m.rows, m.hidden = msg.listing.Addons, msg.listing.Hidden
 		m.forgetGone()
@@ -477,7 +516,13 @@ func (m *model) result(msg tea.Msg) tea.Cmd {
 		if msg.profile != m.profile {
 			return nil
 		}
-		m.err = msg.err
+		// A check nobody asked for isn't an action: its error is the
+		// header's, and the footer keeps the last action's (DESIGN.md §9.2).
+		if msg.auto {
+			m.autoErr = msg.err
+		} else {
+			m.err, m.autoErr = msg.err, nil
+		}
 		if msg.err == nil {
 			m.rows, m.hidden = msg.listing.Addons, msg.listing.Hidden
 			for _, row := range msg.listing.Addons {
@@ -489,6 +534,8 @@ func (m *model) result(msg tea.Msg) tea.Cmd {
 		return m.profileResult(msg)
 	case sourceDoneMsg:
 		return m.sourceResult(msg)
+	case settingDoneMsg:
+		return m.settingResult(msg)
 	case doneMsg:
 		if msg.kind == jobRemove && msg.profile == m.profile {
 			// Describing an addon just removed goes back to the table.
@@ -625,6 +672,10 @@ func (m *model) key(k tea.KeyPressMsg) tea.Cmd {
 		if cmd, ok := m.sourcesKey(s); ok {
 			return cmd
 		}
+	case m.view == viewSettings:
+		if cmd, ok := m.settingsKey(s); ok {
+			return cmd
+		}
 	case m.describing:
 		switch s {
 		case "esc":
@@ -709,7 +760,14 @@ func (m *model) addonsKey(s string) (tea.Cmd, bool) {
 		m.dropQueued(jobInfo) // only this addon's details are wanted now
 		return m.enqueue(m.infoJob(r)), true
 	case "c":
-		return m.recheck(), true
+		// The next auto-check is from now, not soon after this one; c
+		// that starts no check, as one is on its way, leaves it be.
+		was := m.pending(jobCheck, m.profile)
+		cmd := m.recheck()
+		if was || !m.pending(jobCheck, m.profile) {
+			return cmd, true
+		}
+		return tea.Batch(cmd, m.scheduleAutoCheck()), true
 	case "space":
 		m.toggleMark()
 		return nil, true
@@ -774,7 +832,7 @@ func (m *model) addonsKey(s string) (tea.Cmd, bool) {
 
 func (m *model) globalKey(s string) tea.Cmd {
 	switch s {
-	case "1", "2", "3":
+	case "1", "2", "3", "4":
 		return m.switchView(int(s[0] - '1'))
 	case "tab":
 		return m.switchView(m.view + 1)

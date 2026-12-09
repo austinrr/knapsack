@@ -2,6 +2,7 @@
 # stdout:
 {
   "current_profile": "forever",
+  "auto_check": "off",
   "profiles": {
     "forever": {
       "name": "forever",

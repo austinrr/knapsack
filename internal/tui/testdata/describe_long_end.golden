@@ -1,8 +1,8 @@
- Profile: forever                                      <1> addons    <?> help
- Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
-                                                       <3> sources   <q> quit
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles
+ Checks:  off                                      < 3 > sources   < q > quit
+                                                   < 4 > settings
 ┌────────────────────────── describe(forever/Plater) ──────────────────────────┐
-│             hint: wait a minute and press c to check again                   │
 │ Author:     —                                                                │
 │ Notes:      —                                                                │
 │ Version:    610                                                              │
@@ -21,4 +21,4 @@
 │             DBM-Challenges                                                   │
 │ Source:     https://addons.wago.io/addons/plater                             │
 └──────────────────────────────────────────────────────────────────────────────┘
- <u> update  <ctrl+d> remove  <o> open  <esc> back          1 update · 1 failed
+ < u > update  < ctrl+d > remove  < o > open  < esc > back  1 update · 1 failed

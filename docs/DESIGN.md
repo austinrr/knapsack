@@ -290,10 +290,17 @@ What belongs here:
   CLI accepts URLs and converts them, so each addon has exactly one spelling.
   GitHub `owner/repo` is lower-cased, because GitHub treats it
   case-insensitively.
-- **Preferences**: only `current_profile` so far. Settings for all of
-  Knapsack, such as how often the TUI checks for updates, or how many
-  backups to keep, will go here too, shown by `knapsack config`. Each new
-  one must justify the code path it adds.
+- **Preferences**: top-level keys, before the profiles: `current_profile`,
+  and settings for all of Knapsack, which `knapsack config set` changes
+  and `config view` shows. The first is `auto_check`, how often the TUI
+  checks the profile it shows for updates: a duration such as `"1h"`, at
+  least `15m`, as each check asks every addon's source and GitHub allows
+  60 requests an hour without a token; absent, or `"off"`, it never does.
+  It's written as briefly as it reads (`"90m"`, not `"1h30m0s"`). Others,
+  such as how many backups to keep, may follow; each new one must
+  justify the code path it adds. `app` lists them in one registry, so
+  `config set`, its completion and the TUI's settings view all take each
+  the same way.
 - **API keys**: in config, which is what LemonUp, WowUp and Ajour do.
   Environment variables take precedence (`KNAPSACK_CURSEFORGE_API_KEY`,
   `KNAPSACK_WAGO_API_KEY`), so a config kept in a dotfiles repo can leave
@@ -1011,6 +1018,7 @@ knapsack profiles delete <name>    (alias: rm)
 
 # Settings for all of Knapsack
 knapsack config view
+knapsack config set <setting> <value>  e.g. auto_check 1h, or off
 knapsack config edit               config.toml, in your editor
 
 # Sources (shared by every profile)
@@ -1373,9 +1381,10 @@ does. Like the CLI, it never decides anything itself: every action is one
 ### 9.1 Layout
 
 ```
- Profile: forever                                            <1> addons    <?> help
- Path:    C:\Program Files (x86)\World…\_forever_\Interface\AddOns  <2> profiles  </> filter
-                                                             <3> sources   <q> quit
+ Profile: forever                                            < 1 > addons    < ? > help
+ Path:    C:\Program Files (x86)\World…\_forever_\Interface\AddOns  < 2 > profiles  < / > filter
+ Checks:  every hour, next at 14:05                          < 3 > sources   < q > quit
+                                                             < 4 > settings
 ┌─────────────────────────────── addons[6] ───────────────────────────────────────┐
 │   NAME↑            VERSION   AVAILABLE   STATUS                 SOURCE          │
 │ ● Baganator        851       854         ↑ update available     github          │
@@ -1384,27 +1393,31 @@ does. Like the CLI, it never decides anything itself: every action is one
 │   Leatrix Maps     —         1.4.2       ○ not installed        github          │
 │   WeakAuras        5.17.1    —           ✗ unknown              github          │
 └─────────────────────────────────────────────────────────────────────────────────┘
- <u> update  <U> update all  <a> add  <enter> describe  <ctrl+d> remove  2 updates
+ < u > update  < U > update all  < a > add  < enter > describe  < ctrl+d > remove  2 updates
 ```
 
-- **Header**: the current profile and its AddOns path, labeled, each on its
-  own line. A path too long for the line is cut in the middle, keeping the
+- **Header**: the current profile, its AddOns path, and how often it's
+  checked, from `auto_check` (`every hour, next at 14:05`, `next at
+  tomorrow 09:00` when it's not today, `paused until a profile loads`
+  when there's nothing to check, or `off`), with `· last failed` after
+  an automatic check that failed; labeled, each on its own line. A path too long for the line is cut in the middle, keeping the
   client folder (`C:\Program Files…\_forever_\Interface\AddOns`), and
   shortened with `~` as `profiles list` does. On the right, as k9s has,
   two columns of the keys that work anywhere: the views, the current one
   underlined and highlighted, so it's marked without color too; then
-  `<?> help`, `</> filter` and `<q> quit`. `</> filter` shows only where
+  `< ? > help`, `< / > filter` and `< q > quit`. `< / > filter` shows only where
   `/` opens the filter, the addons table, but its place is kept, so the
   keys don't move from view to view. While a dialog, form, plan,
   question or the filter has the keys, the header's are dimmed, in their
   places, since they don't work there (`q` in the add dialog is text).
-- **Keys** in the header and footer are written as k9s writes them,
-  `<u> update`, the key in angle brackets and bright blue, so keys and
-  what they do are told apart at a glance; keys that do the same are one
-  hint, `<j/k>`. Help colors its keys the same.
+- **Keys** in the header and footer are written much as k9s writes them,
+  `< u > update`: the key in angle brackets, spaced inside them so a key,
+  an arrow especially, doesn't run into them, and bright blue, so keys
+  and what they do are told apart at a glance; keys that do the same are one
+  hint, `< j / k >`. Help colors its keys the same.
 - **Footer**: what can be done on screen, with what's selected: the
   addon, profile or source under the cursor, describe, or the open
-  dialog. It never repeats the header's keys; `<esc> clear filter` comes
+  dialog. It never repeats the header's keys; `< esc > clear filter` comes
   first while a filter narrows the table. `?` lists every key. On the
   right, the status: what needs doing after a check (`2 updates · 1
   failed`, or `no updates`; the box's title counts the addons, so the
@@ -1433,7 +1446,7 @@ does. Like the CLI, it never decides anything itself: every action is one
 
 ### 9.2 Views and keys
 
-Three views, switched with `1`–`3` or `tab`/`shift-tab`. Describe opens
+Four views, switched with `1`–`4` or `tab`/`shift-tab`. Describe opens
 over the addons view, so it has no number; `esc` closes it. Number keys
 can't clash with any view's action keys, which a letter would (`a` is
 add).
@@ -1442,7 +1455,7 @@ add).
 
 | Key | Action |
 |---|---|
-| `1` `2` `3` | Addons, profiles, sources view |
+| `1` `2` `3` `4` | Addons, profiles, sources, settings view |
 | `tab` / `shift-tab` | Next / previous view |
 | `/` | Filter the table by name, ref or source as you type; `enter` keeps it, `esc` clears it |
 | `?` | Help: every key in the current view; `esc` closes it |
@@ -1517,6 +1530,41 @@ change, what was checked for that source's addons is forgotten, since a
 key or a way of reading changes the answer, and the status line says
 `c` checks them again; a key the environment overrides, or one for a
 source read from its website, is noted as `set-key` notes it.
+
+**Settings**: settings for all of Knapsack (§5.2): SETTING, VALUE and
+WHAT IT DOES, `auto_check` the only one so far, its value in words
+(`every 30 minutes`). Read when it's opened, as the profiles view is.
+
+| Key | Action |
+|---|---|
+| `→` `l` `enter` | Change the setting to its next choice, wrapping (`SetSetting`) |
+| `←` `h` | Change it to its previous choice |
+
+Each step is shown at once and saved as a job, so stepping through
+several doesn't wait for each save. The settings are read again only
+after the last save on its way, and a read that answers while one is
+still on its way is let be, as it's older than what's shown. A value
+written by hand that isn't a choice (`45m`) steps to the nearest choice
+that way (`1h`, or `30m`). Settings that can't be read say why in the
+view, as sources that can't be do, rather than loading for ever.
+
+**Auto-check**: the settings are read with the profile when the TUI
+starts. With `auto_check` set, a check is due that long after the last,
+by the wall clock: the timer looks at the clock at least once a minute,
+as a timer counts only time the computer is awake, so a check due while
+it slept runs soon after it wakes. When due, the profile shown is
+checked, as `c` does, and the timer starts again; a change in the
+settings view restarts it, and `off` stops it. `c` restarts it too, so
+the next check is a whole interval after the last, unless a check was
+already on its way and `c` started none. A timer a change
+replaced does nothing when it goes off, as each has a number and only
+the latest's counts. A check already on its way, or nothing to check
+(no profiles, a load error), skips that one, but the timer still starts
+again. What the last action said, or why it failed, stays: a check
+nobody asked for isn't an action (§9.2), so its error is the header's
+`· last failed`, cleared by the next check that works. A change made with `config set` while
+the TUI runs is taken up when the settings view is next opened. Tests
+replace the timer (`model.after`), as the harness runs commands at once.
 
 ### 9.3 Package and wiring
 

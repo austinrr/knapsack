@@ -1,11 +1,11 @@
- Profile: forever                                      <1> addons    <?> help
- Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
-                                                       <3> sources   <q> quit
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles
+ Checks:  off                                      < 3 > sources   < q > quit
+                                                   < 4 > settings
 ┌──────────────────────────── addons(forever)[2/5] ────────────────────────────┐
 │   NAME       VERSION   AVAILABLE   STATUS         SOURCE                     │
 │   Details!   11.2.0    11.2.0      ✓ up to date   wago                       │
 │   Plater     610       —           ✗ unknown      wago                       │
-│                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │

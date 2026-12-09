@@ -1,6 +1,7 @@
- Profile: forever                                      <1> addons    <?> help
- Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
-                                                       <3> sources   <q> quit
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles
+ Checks:  off                                      < 3 > sources   < q > quit
+                                                   < 4 > settings
 ┌────────────────────────────── key(curseforge) ───────────────────────────────┐
 │ The API key for curseforge, shared by every profile, written to config       │
 │ readable only by you:                                                        │
@@ -19,6 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- <enter> save  <esc> cancel                                 1 update · 1 failed
+ < enter > save  < esc > cancel                             1 update · 1 failed

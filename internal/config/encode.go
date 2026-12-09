@@ -38,7 +38,8 @@ func Marshal(c *Config) []byte {
 	return buf.Bytes()
 }
 
-// encode writes c as TOML in a fixed layout: top-level keys, then one table
+// encode writes c as TOML in a fixed layout: top-level keys, settings for
+// all of Knapsack among them, then one table
 // per profile in name order, then source tables that have settings. Each addon
 // is on its own line, so adding or removing one is a one-line diff.
 //
@@ -55,6 +56,9 @@ func encode(buf *bytes.Buffer, c *Config) {
 
 	if c.CurrentProfile != "" {
 		fmt.Fprintf(buf, "current_profile = %s\n", tomlenc.Quote(c.CurrentProfile))
+	}
+	if c.AutoCheck != 0 {
+		fmt.Fprintf(buf, "auto_check = %s\n", tomlenc.Quote(FormatAutoCheck(c.AutoCheck)))
 	}
 
 	for _, name := range c.ProfileNames() {

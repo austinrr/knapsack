@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/austinrr/knapsack/internal/flavor"
@@ -19,6 +20,10 @@ import (
 type Config struct {
 	// CurrentProfile is used when no profile is given. Empty means none.
 	CurrentProfile string
+	// AutoCheck is how often the TUI checks the profile it shows for
+	// updates. Zero, the default, means never; otherwise it's at least
+	// MinAutoCheck.
+	AutoCheck time.Duration
 	// Profiles maps each profile name to its settings.
 	Profiles map[string]Profile
 	// Sources holds per-source settings.
@@ -269,6 +274,9 @@ func (c *Config) Validate() error {
 			continue
 		}
 		paths[key] = name
+	}
+	if err := validateAutoCheck(c.AutoCheck); err != nil {
+		errs = append(errs, err)
 	}
 	if c.CurrentProfile != "" {
 		if _, ok := c.Profiles[c.CurrentProfile]; !ok {
