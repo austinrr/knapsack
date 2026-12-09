@@ -1,0 +1,4 @@
+# exit: 0
+# stdout:
+auto_check is already 1h.
+# stderr:

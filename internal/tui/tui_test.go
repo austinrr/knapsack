@@ -53,6 +53,10 @@ type fake struct {
 	keyErr     error // SetSourceKey refuses the key
 	sameKey    bool  // SetSourceKey finds config already has it
 	sourcesErr error
+	// autoCheck is auto_check in config, "" for off; settingsErr fails
+	// reading it.
+	autoCheck   string
+	settingsErr error
 }
 
 // Update installs each named addon at the version its check found,
@@ -236,6 +240,32 @@ func (f *fake) SetSourceAPI(_ context.Context, name, api string) (app.SetSourceA
 	return res, nil
 }
 
+// Settings is every setting: only auto_check, as config has it.
+func (f *fake) Settings(context.Context) ([]app.Setting, error) {
+	if f.settingsErr != nil {
+		return nil, f.settingsErr
+	}
+	v := f.autoCheck
+	if v == "" {
+		v = "off"
+	}
+	choices := app.SettingChoices("auto_check")
+	return []app.Setting{{Name: "auto_check", Value: v, Doc: "frequency of automatic update checks", Choices: choices}}, nil
+}
+
+// SetSetting saves auto_check, as config writes it.
+func (f *fake) SetSetting(_ context.Context, name, value string) (app.SetSettingResult, error) {
+	f.calls = append(f.calls, "set "+name+" "+value)
+	d, err := config.ParseAutoCheck(value)
+	if err != nil {
+		return app.SetSettingResult{}, err
+	}
+	v := config.FormatAutoCheck(d)
+	res := app.SetSettingResult{Changed: v != f.autoCheck, Value: v}
+	f.autoCheck = v
+	return res, nil
+}
+
 // Remove uninstalls each named addon.
 func (f *fake) Remove(_ context.Context, profile string, names []string) ([]app.Result, error) {
 	f.calls = append(f.calls, fmt.Sprintf("remove %s %v", profile, names))
@@ -317,11 +347,22 @@ type harness struct {
 	// failing with openErr.
 	opened  []string
 	openErr error
+	// timers are what the TUI asked to be sent later (model.after), in
+	// order; a test sends them with fire. clock is the time now, which
+	// starts at now.
+	timers []timer
+	clock  time.Time
+}
+
+// timer is a message the TUI asked for after a while.
+type timer struct {
+	after time.Duration
+	msg   tea.Msg
 }
 
 func newHarness(t *testing.T, f *fake, opts Options) *harness {
 	t.Helper()
-	h := &harness{t: t, f: f}
+	h := &harness{t: t, f: f, clock: now}
 	b := &bus{}
 	b.set(func(msg tea.Msg) { h.sent = append(h.sent, msg) })
 	if opts.Running == "" {
@@ -331,10 +372,14 @@ func newHarness(t *testing.T, f *fake, opts Options) *harness {
 	h.m = newModel(context.Background(), f, opts, b, f.rep)
 	h.m.tickEvery = 0
 	h.m.spin = spinnerDots // the same frames on every OS
-	h.m.now = func() time.Time { return now }
+	h.m.now = func() time.Time { return h.clock }
 	h.m.blink = false
 	h.m.exec = func(c tea.ExecCommand, fn tea.ExecCallback) tea.Cmd {
 		return func() tea.Msg { return fn(c.Run()) }
+	}
+	h.m.after = func(d time.Duration, msg tea.Msg) tea.Cmd {
+		h.timers = append(h.timers, timer{d, msg})
+		return nil
 	}
 	h.m.openURL = func(_ context.Context, url string) error {
 		if h.openErr != nil {
@@ -413,6 +458,16 @@ func (h *harness) release() {
 	for _, c := range pending {
 		h.run(c)
 	}
+}
+
+// fire moves the clock on by d and sends the last timer, as it goes off.
+func (h *harness) fire(d time.Duration) {
+	h.t.Helper()
+	if len(h.timers) == 0 {
+		h.t.Fatal("no timer to fire")
+	}
+	h.clock = h.clock.Add(d)
+	h.send(h.timers[len(h.timers)-1].msg)
 }
 
 func (h *harness) send(msg tea.Msg) {
@@ -609,16 +664,16 @@ func TestHeaderFooterKeys(t *testing.T) {
 	} {
 		h.keys(tt.keys...)
 		header := ansi.Strip(strings.Join(h.m.header(), "\n"))
-		for _, want := range []string{"<?> help", "<q> quit", "<1> addons", "<2> profiles", "<3> sources"} {
+		for _, want := range []string{"< ? > help", "< q > quit", "< 1 > addons", "< 2 > profiles", "< 3 > sources"} {
 			if !strings.Contains(header, want) {
 				t.Errorf("after %v: header doesn't say %q:\n%s", tt.keys, want, header)
 			}
 		}
-		if got := strings.Contains(header, "</> filter"); got != tt.filter {
+		if got := strings.Contains(header, "< / > filter"); got != tt.filter {
 			t.Errorf("after %v: header has / filter %v, want %v", tt.keys, got, tt.filter)
 		}
 		footer := ansi.Strip(h.m.footer())
-		for _, not := range []string{"<?>", "</>", "<q>", "<tab>", "<1>", "<2>", "<3>"} {
+		for _, not := range []string{"< ? >", "< / >", "< q >", "< tab >", "< 1 >", "< 2 >", "< 3 >"} {
 			if strings.Contains(footer, not) {
 				t.Errorf("after %v: footer %q repeats the header's %q", tt.keys, footer, not)
 			}
@@ -1566,7 +1621,7 @@ func TestAddOverLoadError(t *testing.T) {
 	if title, _ := h.m.content(76, 19); !strings.Contains(ansi.Strip(title), "add(") {
 		t.Errorf("box title = %q, want the add dialog's", ansi.Strip(title))
 	}
-	if got := ansi.Strip(h.m.footer()); !strings.Contains(got, "<ctrl+s> add") {
+	if got := ansi.Strip(h.m.footer()); !strings.Contains(got, "< ctrl+s > add") {
 		t.Errorf("footer = %q, want the dialog's keys", got)
 	}
 }
@@ -1915,7 +1970,7 @@ func TestNoProfilesAddonsView(t *testing.T) {
 	if h.m.filtering {
 		t.Error("/ opened the filter with no profiles")
 	}
-	if got := ansi.Strip(h.m.footer()); strings.Contains(got, "<2>") {
+	if got := ansi.Strip(h.m.footer()); strings.Contains(got, "< 2 >") {
 		t.Errorf("footer = %q, repeats the header's <2>", got)
 	}
 }
@@ -2182,5 +2237,219 @@ func TestSourcesReadFails(t *testing.T) {
 	h.keys("1", "3")
 	if len(h.m.sources) != 3 || h.m.err == nil {
 		t.Errorf("%d sources, err %v; want the 3 read before, and the error", len(h.m.sources), h.m.err)
+	}
+}
+
+// The settings view lists each setting; → and ← step auto_check through
+// its choices, saving each, and the timer follows: on for 15m, then off.
+func TestSettingsView(t *testing.T) {
+	t.Parallel()
+	f := sample()
+	h := newHarness(t, f, Options{})
+	f.calls = nil
+	h.keys("4")
+	h.golden("settings")
+	if len(h.timers) != 0 {
+		t.Fatalf("timers = %v with auto_check off, want none", h.timers)
+	}
+	h.keys("right")
+	if want := []string{"set auto_check 15m"}; !slices.Equal(f.calls, want) {
+		t.Errorf("calls = %v, want %v", f.calls, want)
+	}
+	if len(h.timers) != 1 || !h.m.nextCheck.Equal(now.Add(15*time.Minute)) {
+		t.Fatalf("timers = %v, next %v; want one, for 15m from now", h.timers, h.m.nextCheck)
+	}
+	if want := "Auto-check: the profile shown is checked every 15 minutes."; h.m.flash != want {
+		t.Errorf("flash = %q, want %q", h.m.flash, want)
+	}
+	h.golden("settings_changed")
+	h.keys("left")
+	if h.m.autoCheck != 0 || !h.m.nextCheck.IsZero() {
+		t.Errorf("after ←: autoCheck %v, next %v; want off", h.m.autoCheck, h.m.nextCheck)
+	}
+	// The 15m timer was replaced, so it going off does nothing.
+	f.calls = nil
+	h.fire(15 * time.Minute)
+	if len(f.calls) != 0 || len(h.timers) != 1 {
+		t.Errorf("a replaced timer checked: calls %v", f.calls)
+	}
+	h.keys("?")
+	h.golden("settings_help")
+}
+
+// With auto_check set, the timer starts with the TUI. It looks at the
+// clock each minute at most, so a check comes due by the wall clock,
+// sleep or not. When it does, the profile shown is checked, as c does,
+// and the timer starts again. What the last action said, or why it
+// failed, stays: the check's own error is the header's.
+func TestAutoCheck(t *testing.T) {
+	t.Parallel()
+	f := sample()
+	f.autoCheck = "1h"
+	h := newHarness(t, f, Options{})
+	if len(h.timers) != 1 || h.timers[0].after != time.Minute || !h.m.nextCheck.Equal(now.Add(time.Hour)) {
+		t.Fatalf("timers = %v, next %v; want one, polling for 1h from now", h.timers, h.m.nextCheck)
+	}
+	header := ansi.Strip(strings.Join(h.m.header(), "\n"))
+	if !strings.Contains(header, "Checks:  every hour, next at 13:00") {
+		t.Errorf("header doesn't say when it's checked next:\n%s", header)
+	}
+	// Before it's due, the timer only waits again.
+	f.calls = nil
+	h.fire(time.Minute)
+	if len(f.calls) != 0 || len(h.timers) != 2 || h.timers[1].after != time.Minute {
+		t.Fatalf("calls %v, timers %v; want only another wait", f.calls, h.timers)
+	}
+	h.fire(58*time.Minute + 30*time.Second)
+	if last := h.timers[len(h.timers)-1]; last.after != 30*time.Second {
+		t.Errorf("last timer = %v, want the 30s left", last)
+	}
+	// As after a sleep: the clock is well past it at the next look.
+	lastErr := errors.New("update Baganator: no space left")
+	h.m.flash, h.m.err = "Opened Baganator's page in the browser.", lastErr
+	h.fire(2 * time.Hour)
+	if want := []string{"list forever", "check forever"}; !slices.Equal(f.calls, want) {
+		t.Errorf("calls = %v, want %v", f.calls, want)
+	}
+	if h.m.flash != "Opened Baganator's page in the browser." || !errors.Is(h.m.err, lastErr) {
+		t.Errorf("flash %q, err %v; want the last action's kept", h.m.flash, h.m.err)
+	}
+	if want := h.clock.Add(time.Hour); !h.m.nextCheck.Equal(want) {
+		t.Errorf("next = %v, want %v", h.m.nextCheck, want)
+	}
+	// A check that fails says so in the header, and leaves the footer be.
+	f.checkErr = errors.New("network down")
+	h.fire(time.Hour)
+	if !errors.Is(h.m.err, lastErr) || h.m.autoErr == nil {
+		t.Errorf("err %v, autoErr %v; want the last action's and the check's", h.m.err, h.m.autoErr)
+	}
+	header = ansi.Strip(strings.Join(h.m.header(), "\n"))
+	if !strings.Contains(header, "· last failed") {
+		t.Errorf("header doesn't say the check failed:\n%s", header)
+	}
+	// c checks now, so the next is from now: the timer before is stale.
+	f.checkErr = nil
+	n := len(h.timers)
+	h.keys("c")
+	if len(h.timers) != n+1 || h.m.err != nil || h.m.autoErr != nil {
+		t.Fatalf("timers %v, err %v, autoErr %v; want c to start one, and clear both", h.timers, h.m.err, h.m.autoErr)
+	}
+	f.calls = nil
+	h.clock = h.clock.Add(2 * time.Hour)
+	h.send(h.timers[n-1].msg)
+	if len(f.calls) != 0 {
+		t.Errorf("the timer c replaced checked: calls %v", f.calls)
+	}
+}
+
+// A timer going off while a check of the profile is on its way doesn't
+// queue another, but still starts the next; nor does c then, which
+// leaves the timer as it was.
+func TestAutoCheckWhileChecking(t *testing.T) {
+	t.Parallel()
+	f := sample()
+	f.autoCheck = "30m"
+	h := newHarness(t, f, Options{})
+	h.hold = true
+	h.keys("c")
+	f.calls = nil
+	h.fire(30 * time.Minute)
+	if n := len(h.m.queue); n != 1 {
+		t.Errorf("queue has %d jobs, want only c's check", n)
+	}
+	next, n := h.m.nextCheck, len(h.timers)
+	if !next.Equal(h.clock.Add(30 * time.Minute)) {
+		t.Errorf("next = %v, want 30m from now", next)
+	}
+	h.clock = h.clock.Add(5 * time.Minute)
+	h.keys("c")
+	if len(h.timers) != n || !h.m.nextCheck.Equal(next) {
+		t.Errorf("c with a check on its way moved the timer: next %v, timers %v", h.m.nextCheck, h.timers)
+	}
+}
+
+// With nothing to check, the header says the timer is paused.
+func TestAutoCheckPaused(t *testing.T) {
+	t.Parallel()
+	f := sample()
+	f.autoCheck = "1h"
+	f.listErr = errors.New("config.toml: bad")
+	h := newHarness(t, f, Options{})
+	header := ansi.Strip(strings.Join(h.m.header(), "\n"))
+	if !strings.Contains(header, "Checks:  every hour, paused until a profile loads") {
+		t.Errorf("header doesn't say it's paused:\n%s", header)
+	}
+}
+
+// The next check, a day or more off, says which day.
+func TestAutoCheckWhen(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t, sample(), Options{})
+	for _, tc := range []struct {
+		at   time.Time
+		want string
+	}{
+		{now.Add(time.Hour), "13:00"},
+		{now.Add(24 * time.Hour), "tomorrow 12:00"},
+		{now.Add(72 * time.Hour), "Nov 18 12:00"},
+	} {
+		if got := h.m.when(tc.at); got != tc.want {
+			t.Errorf("when(%v) = %q, want %q", tc.at, got, tc.want)
+		}
+	}
+}
+
+// A value set by hand, not a choice, steps to the nearest choice each
+// way: 45m to 1h, or 30m.
+func TestSettingsNearest(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		key, want string
+	}{{"right", "1h"}, {"left", "30m"}} {
+		f := sample()
+		f.autoCheck = "45m"
+		h := newHarness(t, f, Options{})
+		h.keys("4", tc.key)
+		if f.autoCheck != tc.want {
+			t.Errorf("%s from 45m saved %q, want %q", tc.key, f.autoCheck, tc.want)
+		}
+	}
+}
+
+// Pressing → several times before the saves are done steps from what's
+// shown: a read of the settings meanwhile is older, so it's let be, and
+// the settings are read once, after the last save.
+func TestSettingsQuickSteps(t *testing.T) {
+	t.Parallel()
+	f := sample()
+	h := newHarness(t, f, Options{})
+	h.keys("4")
+	h.hold = true
+	h.keys("right", "right", "right")
+	if v := h.m.settings[0].Value; v != "1h" {
+		t.Errorf("shown %q, want 1h", v)
+	}
+	// What config said before the first save is done.
+	old := []app.Setting{{Name: "auto_check", Value: "off", Choices: app.SettingChoices("auto_check")}}
+	h.send(settingsMsg{read: h.m.streads, settings: old})
+	if v := h.m.settings[0].Value; v != "1h" {
+		t.Errorf("an old read replaced what's shown: %q", v)
+	}
+	h.release()
+	if f.autoCheck != "1h" || h.m.settings[0].Value != "1h" || h.m.autoCheck != time.Hour {
+		t.Errorf("config %q, shown %q, timer %v; want 1h each", f.autoCheck, h.m.settings[0].Value, h.m.autoCheck)
+	}
+}
+
+// Settings that can't be read say why, in the view, not a spinner.
+func TestSettingsReadFailed(t *testing.T) {
+	t.Parallel()
+	f := sample()
+	f.settingsErr = errors.New("config.toml: permission denied")
+	h := newHarness(t, f, Options{})
+	h.keys("4")
+	_, lines := h.m.settingsTable(80)
+	if got := ansi.Strip(strings.Join(lines, "\n")); !strings.Contains(got, "✗ config.toml: permission denied") {
+		t.Errorf("settings view = %q, want why it couldn't be read", got)
 	}
 }

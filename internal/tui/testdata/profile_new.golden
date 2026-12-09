@@ -1,6 +1,7 @@
- Profile: forever                                      <1> addons    <?> help
- Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
-                                                       <3> sources   <q> quit
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles
+ Checks:  off                                      < 3 > sources   < q > quit
+                                                   < 4 > settings
 ┌──────────────────────────────── new profile ─────────────────────────────────┐
 │ A new profile, for one game client's AddOns folder:                          │
 │                                                                              │
@@ -19,6 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- <enter> save  <tab> next field  <esc> cancel               1 update · 1 failed
+ < enter > save  < tab > next field  < esc > cancel         1 update · 1 failed

@@ -1,0 +1,24 @@
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles
+ Checks:  every 15 minutes, next at 12:15          < 3 > sources   < q > quit
+                                                   < 4 > settings
+┌──────────────────────────────── settings[1] ─────────────────────────────────┐
+│   SETTING      VALUE              WHAT IT DOES                               │
+│   auto_check   every 15 minutes   frequency of automatic update checks       │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ < ← / → > change    Auto-check: the profile shown is checked every 15 minutes.

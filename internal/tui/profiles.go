@@ -14,15 +14,16 @@ import (
 	"github.com/austinrr/knapsack/internal/app"
 )
 
-// The views, switched with 1–3 or tab (DESIGN.md §9.2).
+// The views, switched with 1–4 or tab (DESIGN.md §9.2).
 const (
 	viewAddons = iota
 	viewProfiles
 	viewSources
+	viewSettings
 	viewCount
 )
 
-var viewNames = [viewCount]string{"addons", "profiles", "sources"}
+var viewNames = [viewCount]string{"addons", "profiles", "sources", "settings"}
 
 // profilesMsg is every profile, from config alone.
 type profilesMsg struct {
@@ -54,6 +55,8 @@ func (m *model) switchView(v int) tea.Cmd {
 		return m.profilesCmd()
 	case viewSources:
 		return m.sourcesCmd()
+	case viewSettings:
+		return m.settingsCmd()
 	}
 	return nil
 }

@@ -1,6 +1,7 @@
- Profile: forever                  <1> addons    <?> help
- Path:    …ever_\Interface\AddOns  <2> profiles
-                                   <3> sources   <q> quit
+ Profile: forever              < 1 > addons    < ? > help
+ Path:    …_\Interface\AddOns  < 2 > profiles
+ Checks:  off                  < 3 > sources   < q > quit
+                               < 4 > settings
 ┌────────────────────────── help ──────────────────────────┐
 │ Addons                                                   │
 │   enter           describe the addon                     │
@@ -9,7 +10,6 @@
 │   U               update all: shows the plan first       │
 │   ctrl+d          remove the marked addons, or this one  │
 │   space           mark or unmark the addon               │
-│   ctrl+\          clear marks                            │
-│ ↓ 22 more · j k to scroll                                │
+│ ↓ 23 more · j k to scroll                                │
 └──────────────────────────────────────────────────────────┘
- <esc> close  <j/k> scroll              1 update · 1 failed
+ < esc > close  < j / k > scroll        1 update · 1 failed

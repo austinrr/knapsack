@@ -1,6 +1,7 @@
- Profile: forever                                      <1> addons    <?> help
- Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
-                                                       <3> sources   <q> quit
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles
+ Checks:  off                                      < 3 > sources   < q > quit
+                                                   < 4 > settings
 ┌──────────────────────────────── add(forever) ────────────────────────────────┐
 │ Refs or links to add to forever, one per line:                               │
 │                                                                              │
@@ -13,12 +14,11 @@
 │ own them: SilverDragon · hint: to remove and replace the addon folder, press │
 │ ctrl+f                                                                       │
 │                                                                              │
-│ <ctrl+f> add, replacing folders Knapsack doesn't manage (asks first)         │
-│                                                                              │
+│ < ctrl+f > add, replacing folders Knapsack doesn't manage (asks first)       │
 │                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- <ctrl+s> add  <esc> cancel                      forever: 1 unchanged, 1 failed
+ < ctrl+s > add  < esc > cancel                  forever: 1 unchanged, 1 failed

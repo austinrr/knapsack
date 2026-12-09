@@ -1,6 +1,7 @@
- Profile: forever                                      <1> addons    <?> help
- Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
-                                                       <3> sources   <q> quit
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles
+ Checks:  off                                      < 3 > sources   < q > quit
+                                                   < 4 > settings
 ┌──────────────────────────────────── help ────────────────────────────────────┐
 │ Addons                                                                       │
 │   enter           describe the addon                                         │
@@ -18,7 +19,6 @@
 │                                                                              │
 │ Describe                                                                     │
 │   u               update this addon                                          │
-│   ctrl+d          remove it                                                  │
-│ ↓ 13 more · j k to scroll                                                    │
+│ ↓ 14 more · j k to scroll                                                    │
 └──────────────────────────────────────────────────────────────────────────────┘
- <esc> close  <j/k> scroll                                  1 update · 1 failed
+ < esc > close  < j / k > scroll                            1 update · 1 failed

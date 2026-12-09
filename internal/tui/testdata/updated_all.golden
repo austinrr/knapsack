@@ -1,6 +1,7 @@
- Profile: forever                                      <1> addons    <?> help
- Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles  </> filter
-                                                       <3> sources   <q> quit
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles  < / > filter
+ Checks:  off                                      < 3 > sources   < q > quit
+                                                   < 4 > settings
 ┌───────────────────────────── addons(forever)[4] ─────────────────────────────┐
 │   NAME           VERSION   AVAILABLE   STATUS         SOURCE                 │
 │   Baganator      854       854         ✓ up to date   github                 │
@@ -19,6 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- <u> update  <U> update all  <a> add  <enter> describe               no updates
+ < u > update  < U > update all  < a > add  < enter > describe       no updates

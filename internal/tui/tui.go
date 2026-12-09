@@ -50,6 +50,8 @@ type backend interface {
 	Sources(ctx context.Context) ([]app.SourceInfo, error)
 	SetSourceKey(ctx context.Context, name, key string) (app.SetSourceKeyResult, error)
 	SetSourceAPI(ctx context.Context, name, api string) (app.SetSourceAPIResult, error)
+	Settings(ctx context.Context) ([]app.Setting, error)
+	SetSetting(ctx context.Context, name, value string) (app.SetSettingResult, error)
 }
 
 // Run runs the TUI until the user quits. ctx's values are used, but not

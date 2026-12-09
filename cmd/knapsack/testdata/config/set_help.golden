@@ -1,0 +1,26 @@
+# exit: 0
+# stdout:
+Change a setting for all of Knapsack, kept in config.toml. `knapsack config view`
+shows them.
+
+Settings:
+  auto_check   how often the TUI checks the profile it shows for updates:
+               a duration such as 30m or 1h, at least 15m, or off, the
+               default. The least is 15m because each check asks every
+               addon's source, and GitHub allows only 60 requests an hour
+               without a token.
+
+Usage:
+  knapsack config set <setting> <value> [flags]
+
+Examples:
+  knapsack config set auto_check 1h
+  knapsack config set auto_check off
+
+Flags:
+  -h, --help   help for set
+
+Global Flags:
+      --config string   use this config file instead of the default
+  -v, --verbose         show progress and the underlying cause of errors
+# stderr:

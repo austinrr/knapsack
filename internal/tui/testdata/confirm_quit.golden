@@ -1,6 +1,7 @@
- Profile: forever                                      <1> addons    <?> help
- Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
-                                                       <3> sources   <q> quit
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles
+ Checks:  off                                      < 3 > sources   < q > quit
+                                                   < 4 > settings
 ┌───────────────────────────── addons(forever)[5] ─────────────────────────────┐
 │   NAME           VERSION   AVAILABLE   STATUS               SOURCE           │
 │   Baganator      851       854         ↑ update available   github           │
@@ -19,6 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- Quit and cancel updating? <y>/<n>
+ Quit and cancel updating? < y >/< n >

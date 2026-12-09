@@ -1,0 +1,5 @@
+# exit: 2
+# stdout:
+# stderr:
+error: auto_check 5m is too often: the least is 15m, as each check asks every addon's source
+hint: for example, `knapsack config set auto_check 1h`

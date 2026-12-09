@@ -1,6 +1,7 @@
- Profile: forever                                      <1> addons    <?> help
- Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
-                                                       <3> sources   <q> quit
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles
+ Checks:  off                                      < 3 > sources   < q > quit
+                                                   < 4 > settings
 ┌──────────────────────────────── add(forever) ────────────────────────────────┐
 │ Refs or links to add to forever, one per line:                               │
 │                                                                              │
@@ -15,10 +16,9 @@
 │ github:owner/repo                                                            │
 │ ✗ line 3: invalid addon ref "nope2": want <source>:<id> or a URL, e.g.       │
 │ github:owner/repo                                                            │
-│ ✗ line 4: invalid addon ref "nope3": want <source>:<id> or a URL, e.g.       │
-│ github:owner/repo                                                            │
-│ … and 16 more                                                                │
+│ … and 17 more                                                                │
 │                                                                              │
-│ <ctrl+f> add, replacing folders Knapsack doesn't manage (asks first)         │
+│ < ctrl+f > add, replacing folders Knapsack doesn't manage (asks first)       │
+│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- <ctrl+s> add  <esc> cancel  <ctrl+f> add and replace       1 update · 1 failed
+ < ctrl+s > add  < esc > cancel                             1 update · 1 failed

@@ -71,10 +71,17 @@ func (m *model) render() string {
 	return strings.Join(lines, "\n")
 }
 
-// headerHeight is how many lines the header takes.
-const headerHeight = 3
+// headerLeft is how many lines the header's left side takes: profile,
+// path and checks. The keys' columns are the views and the general keys,
+// help, filter and quit, as many.
+const headerLeft = 3
 
-// header is the profile and its path, labeled, on the left; on the
+// headerHeight is how many lines the header takes: the longest of its
+// left side and the keys' columns.
+const headerHeight = max(headerLeft, viewCount)
+
+// header is the profile, its path, and how often it's checked, labeled,
+// on the left; on the
 // right, as k9s has, two columns of the keys that work anywhere: the
 // views, the current one underlined and highlighted, then help, filter
 // and quit. Keys for what's on screen are the footer's. While a dialog,
@@ -108,21 +115,31 @@ func (m *model) header() []string {
 	left := "Path:    "
 	path := app.ShortenHome(m.path, m.opts.Home)
 	room := m.width - 2 - ansi.StringWidth(left) - ansi.StringWidth(keys[0]) - 2
-	return []string{
-		spread(" Profile: "+profile, keys[0]+" ", m.width),
-		spread(" "+left+cutMiddle(dash(path), room), keys[1]+" ", m.width),
-		spread("", keys[2]+" ", m.width),
+	lefts := [headerLeft]string{
+		" Profile: " + profile,
+		" " + left + cutMiddle(dash(path), room),
+		" Checks:  " + m.autoCheckLine(),
 	}
+	lines := make([]string, headerHeight)
+	for i := range lines {
+		l := ""
+		if i < len(lefts) {
+			l = lefts[i]
+		}
+		lines[i] = spread(l, keys[i]+" ", m.width)
+	}
+	return lines
 }
 
 // keyHint is a key and what it does, as the header and footer show them:
-// "<u> update", the key colored.
+// "< u > update", the key colored.
 func keyHint(key, what string) string { return keyName(key) + " " + what }
 
-// keyName is a key as hints show it: <u>, colored. Keys that do the same
-// are one hint: <j/k>.
+// keyName is a key as hints show it: < u >, colored, spaced inside its
+// brackets so a key, an arrow especially, doesn't run into them. Keys
+// that do the same are one hint: < j / k >.
 func keyName(key string) string {
-	return keyStyle.Render("<" + strings.ReplaceAll(key, " ", "/") + ">")
+	return keyStyle.Render("< " + strings.ReplaceAll(key, " ", " / ") + " >")
 }
 
 // columns lays cols side by side, each padded to its widest cell, with
@@ -266,6 +283,8 @@ func (m *model) content(width, height int) (string, []string) {
 		return m.profilesTable(width)
 	case m.view == viewSources:
 		return m.sourcesTable(width)
+	case m.view == viewSettings:
+		return m.settingsTable(width)
 	case !m.loaded:
 		return accentStyle.Render("addons"), []string{faintStyle.Render(m.spinner() + " loading")}
 	case m.noProfiles:
@@ -533,6 +552,13 @@ func (m *model) helpLines(width int) []string {
 		)
 		return append(lines, m.helpEverywhere(section)...)
 	}
+	if m.view == viewSettings {
+		lines = section("Settings, for all of Knapsack",
+			key{"→ l  enter", "change the setting to its next value"},
+			key{"← h", "change it to its previous value"},
+		)
+		return append(lines, m.helpEverywhere(section)...)
+	}
 	if m.view == viewProfiles {
 		lines = section("Profiles",
 			key{"enter", "use the profile: make it current, and show its addons"},
@@ -573,7 +599,7 @@ func (m *model) helpLines(width int) []string {
 func (m *model) helpEverywhere(section func(string, ...struct{ keys, what string }) []string) []string {
 	type key = struct{ keys, what string }
 	return section("Everywhere",
-		key{"1 2 3  tab", "addons, profiles, sources view"},
+		key{"1 2 3 4  tab", "addons, profiles, sources, settings view"},
 		key{"j k  ↓ ↑", "move"},
 		key{"g G", "top, bottom"},
 		key{"ctrl+f ctrl+b", "page down, up"},
@@ -613,6 +639,8 @@ func (m *model) footer() string {
 		keys = []string{"enter", "save", "esc", "cancel"}
 	case m.view == viewSources:
 		keys = []string{"enter", "set key", "ctrl+d", "remove key", "w", "website"}
+	case m.view == viewSettings:
+		keys = []string{"← →", "change"}
 	case m.view == viewProfiles && len(m.profiles) == 0:
 		keys = []string{"A", "find the game", "n", "new"}
 	case m.view == viewProfiles:

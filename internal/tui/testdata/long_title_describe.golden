@@ -1,6 +1,7 @@
- Profile: classic-era-hardcore-te… <1> addons    <?> help
- Path:    …_era_/Interface/AddOns  <2> profiles
-                                   <3> sources   <q> quit
+ Profile: classic-era-hardcor… < 1 > addons    < ? > help
+ Path:    …_/Interface/AddOns  < 2 > profiles
+ Checks:  off                  < 3 > sources   < q > quit
+                               < 4 > settings
 ┌─ describe(classic-era-hardcore-test-copy/Baganator, th… ─┐
 │ Title:      Baganator, the bag and bank replacement for… │
 │ Ref:        github:austinrr/baganator-mirror             │
@@ -9,7 +10,6 @@
 │ Notes:      Bag and bank replacement with sorting, cate… │
 │ Version:    851                                          │
 │ Installed:  2026-11-13 10:00 UTC (2d ago)                │
-│ Interface:  110205, 50500                                │
-│ ↓ 3 more · j k to scroll                                 │
+│ ↓ 4 more · j k to scroll                                 │
 └──────────────────────────────────────────────────────────┘
- <u> update  <ctrl+d> remove  <o> open  1 update · 1 failed
+ < u > update  < ctrl+d > remove        1 update · 1 failed

@@ -1,6 +1,7 @@
- Profile: forever                                      <1> addons    <?> help
- Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles  </> filter
-                                                       <3> sources   <q> quit
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles  < / > filter
+ Checks:  off                                      < 3 > sources   < q > quit
+                                                   < 4 > settings
 ┌───────────────────────────── addons(forever)[5] ─────────────────────────────┐
 │   NAME           VERSION   AVAILABLE   STATUS            SOURCE              │
 │   Baganator      851                     installed       github              │
@@ -8,7 +9,6 @@
 │   Plater         610                     installed       wago                │
 │   leatrix-maps   —         —           ○ not installed   github              │
 │   WeakAuras      5.17.1    —           ! not in config   curseforge          │
-│                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │

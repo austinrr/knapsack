@@ -1,10 +1,10 @@
- Profile: forever                  <1> addons    <?> help
- Path:    …ever_\Interface\AddOns  <2> profiles
-                                   <3> sources   <q> quit
+ Profile: forever              < 1 > addons    < ? > help
+ Path:    …_\Interface\AddOns  < 2 > profiles
+ Checks:  off                  < 3 > sources   < q > quit
+                               < 4 > settings
 ┌────────────────────────── help ──────────────────────────┐
-│                                                          │
 │ Everywhere                                               │
-│   1 2 3  tab      addons, profiles, sources view         │
+│   1 2 3 4  tab    addons, profiles, sources, settings v… │
 │   j k  ↓ ↑        move                                   │
 │   g G             top, bottom                            │
 │   ctrl+f ctrl+b   page down, up                          │
@@ -12,4 +12,4 @@
 │   q  ctrl+c       quit                                   │
 │                                                          │
 └──────────────────────────────────────────────────────────┘
- <esc> close  <j/k> scroll              1 update · 1 failed
+ < esc > close  < j / k > scroll        1 update · 1 failed

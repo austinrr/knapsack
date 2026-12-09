@@ -2,6 +2,7 @@
 # stdout:
 {
   "current_profile": "",
+  "auto_check": "off",
   "profiles": {},
   "sources": {
     "wago": {

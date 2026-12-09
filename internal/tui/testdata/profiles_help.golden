@@ -1,6 +1,7 @@
- Profile: forever                                      <1> addons    <?> help
- Path:    C:\Program File…\_forever_\Interface\AddOns  <2> profiles
-                                                       <3> sources   <q> quit
+ Profile: forever                                  < 1 > addons    < ? > help
+ Path:    C:\Program …\_forever_\Interface\AddOns  < 2 > profiles
+ Checks:  off                                      < 3 > sources   < q > quit
+                                                   < 4 > settings
 ┌──────────────────────────────────── help ────────────────────────────────────┐
 │ Profiles                                                                     │
 │   enter           use the profile: make it current, and show its addons      │
@@ -11,7 +12,7 @@
 │   ctrl+d          delete it; its addon files stay                            │
 │                                                                              │
 │ Everywhere                                                                   │
-│   1 2 3  tab      addons, profiles, sources view                             │
+│   1 2 3 4  tab    addons, profiles, sources, settings view                   │
 │   j k  ↓ ↑        move                                                       │
 │   g G             top, bottom                                                │
 │   ctrl+f ctrl+b   page down, up                                              │
@@ -19,6 +20,5 @@
 │   q  ctrl+c       quit                                                       │
 │                                                                              │
 │                                                                              │
-│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- <esc> close  <j/k> scroll                                  1 update · 1 failed
+ < esc > close  < j / k > scroll                            1 update · 1 failed

@@ -39,6 +39,7 @@ func (s *Store) Path() string {
 // error that names its profile.
 type fileConfig struct {
 	CurrentProfile string                 `toml:"current_profile"`
+	AutoCheck      string                 `toml:"auto_check"`
 	Profiles       map[string]fileProfile `toml:"profiles"`
 	Sources        map[string]fileSource  `toml:"sources"`
 }
@@ -155,6 +156,13 @@ func fromFile(fc *fileConfig) (*Config, error) {
 	c.CurrentProfile = fc.CurrentProfile
 
 	var errs []error
+	if fc.AutoCheck != "" {
+		d, err := ParseAutoCheck(fc.AutoCheck)
+		if err != nil {
+			errs = append(errs, err)
+		}
+		c.AutoCheck = d
+	}
 	for _, name := range slices.Sorted(maps.Keys(fc.Sources)) {
 		i := slices.IndexFunc(keyedSources, func(ks keyedSource) bool { return ks.name == name })
 		if i < 0 {
