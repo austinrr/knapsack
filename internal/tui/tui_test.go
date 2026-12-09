@@ -2311,7 +2311,7 @@ func TestAutoCheck(t *testing.T) {
 	if want := []string{"list forever", "check forever"}; !slices.Equal(f.calls, want) {
 		t.Errorf("calls = %v, want %v", f.calls, want)
 	}
-	if h.m.flash != "Opened Baganator's page in the browser." || h.m.err != lastErr {
+	if h.m.flash != "Opened Baganator's page in the browser." || !errors.Is(h.m.err, lastErr) {
 		t.Errorf("flash %q, err %v; want the last action's kept", h.m.flash, h.m.err)
 	}
 	if want := h.clock.Add(time.Hour); !h.m.nextCheck.Equal(want) {
@@ -2320,7 +2320,7 @@ func TestAutoCheck(t *testing.T) {
 	// A check that fails says so in the header, and leaves the footer be.
 	f.checkErr = errors.New("network down")
 	h.fire(time.Hour)
-	if h.m.err != lastErr || h.m.autoErr == nil {
+	if !errors.Is(h.m.err, lastErr) || h.m.autoErr == nil {
 		t.Errorf("err %v, autoErr %v; want the last action's and the check's", h.m.err, h.m.autoErr)
 	}
 	header = ansi.Strip(strings.Join(h.m.header(), "\n"))

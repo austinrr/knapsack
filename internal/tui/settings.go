@@ -110,7 +110,7 @@ func (m *model) autoChecked(msg autoCheckMsg) tea.Cmd {
 		return m.autoTimer()
 	}
 	next := m.scheduleAutoCheck()
-	if !m.canAutoCheck() || m.pending(jobCheck, m.profile) {
+	if !m.canAutoCheck() || m.checkPending(m.profile) {
 		return next
 	}
 	delete(m.known, m.profile)

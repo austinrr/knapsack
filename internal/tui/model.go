@@ -266,14 +266,14 @@ func (m *model) next() tea.Cmd {
 	return tea.Batch(func() tea.Msg { return jobDoneMsg{j.run(ctx)} }, m.startTick())
 }
 
-// pending reports whether a job of kind for the profile is running or
+// checkPending reports whether a check of the profile is running or
 // queued.
-func (m *model) pending(kind jobKind, profile string) bool {
-	if m.running != nil && m.running.kind == kind && m.running.profile == profile {
+func (m *model) checkPending(profile string) bool {
+	if m.running != nil && m.running.kind == jobCheck && m.running.profile == profile {
 		return true
 	}
 	for _, j := range m.queue {
-		if j.kind == kind && j.profile == profile {
+		if j.kind == jobCheck && j.profile == profile {
 			return true
 		}
 	}
@@ -596,7 +596,7 @@ func (m *model) recheck() tea.Cmd {
 	if m.noProfiles || m.loadErr != nil || m.profile == "" {
 		return m.enqueue(m.loadJob())
 	}
-	if m.pending(jobCheck, m.profile) {
+	if m.checkPending(m.profile) {
 		return nil // pressing c again doesn't queue another
 	}
 	m.flash, m.err = "", nil
@@ -762,9 +762,9 @@ func (m *model) addonsKey(s string) (tea.Cmd, bool) {
 	case "c":
 		// The next auto-check is from now, not soon after this one; c
 		// that starts no check, as one is on its way, leaves it be.
-		was := m.pending(jobCheck, m.profile)
+		was := m.checkPending(m.profile)
 		cmd := m.recheck()
-		if was || !m.pending(jobCheck, m.profile) {
+		if was || !m.checkPending(m.profile) {
 			return cmd, true
 		}
 		return tea.Batch(cmd, m.scheduleAutoCheck()), true
